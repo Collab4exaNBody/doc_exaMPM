@@ -52,18 +52,16 @@ The viscosities of the Perzyna and Norton-Bingham variants are illustrative, not
 
 ## Key points
 
-- **Reverse ballistic**: the rigid `Plane` is fixed and the sample arrives at -200 m/s, so the shocked material is at rest on
-  the grid. With a sample at rest the shocked material crosses cells while stressed, and the cell-crossing error of the
-  linear shape functions makes the plastic strain too high (up to 3 times, measured at 100 m/s). The analysis script converts back to the frame of
-  the sample at rest.
+- **Reverse ballistic**: the rigid `Plane` is fixed and the sample arrives at -200 m/s, so the shocked material is at rest
+  on the grid. The analysis script converts back to the frame of the sample at rest.
+- **Shape functions and velocity transfer**: [`gimp`](../User/Grid/index.md#shape-functions) and
+  [APIC](../User/NumericalScheme/index.md#velocity-transfer). In the elastic case at 1.2 µs, the stress noise behind the front
+  is 2 % instead of 16 % with the default linear functions and FLIP transfer, and the velocity no longer oscillates. The run
+  is 2 to 3 times longer.
 - **Uniaxial strain**: [`slip_walls`](../User/NumericalScheme/index.md#grid-boundary-conditions) on the four sides.
-- **Mass tolerance**: `tolmass: 1e-14`, about 1e-3 of the mass of a material point. With 1e-13 the stress at the free face is
-  noisy (± 400 MPa).
-- **Time step**: `dt: 2e-10`, 0.05 $h/c_p$. With 4e-10 (0.09 $h/c_p$) the elastic and Johnson-Cook cases become unstable at
-  the free face after the release.
-- **Artificial viscosity**: [`artificial_viscosity`](../User/NumericalScheme/index.md#artificial-viscosity) with
-  `linear: 0.2`. Without it, the highest velocity in the elastic case at 1.2 µs is 241 m/s, with it
-  207 m/s (plateau 200 m/s).
+- **Time step and mass tolerance**: `dt: 2e-10` (0.05 $h/c_p$) and `tolmass: 1e-14` (about 1e-3 of the mass of a material
+  point) were chosen with the linear functions, where larger values are unstable or noisy at the free face.
+- **Artificial viscosity**: [`artificial_viscosity`](../User/NumericalScheme/index.md#artificial-viscosity) with `linear: 0.2`.
 
 ## Run
 
@@ -85,11 +83,11 @@ $\sigma_y (K/2G + 2/3)$ = 0.87 GPa, reached at 21.2 m/s, plateau at the impact v
 
 | Model | Plateau, 1.2 µs (m/s) | Plastic strain | Velocity at 4.9–5.3 mm, 1.2 µs (m/s) | Free face, 1.6 µs (m/s) |
 | :--- | ---: | ---: | ---: | ---: |
-| elastic | 201.4 | 0 | 195.6 | 392 |
-| von Mises (finite strain J2) | 200.9 | 0.0328 | 23.9 (elastic precursor) | 347 |
-| Perzyna | 201.1 | 0.0317 | 40.7 | 266 |
-| Norton-Bingham | 201.6 | 0.0315 | 37.7 | 293 |
-| Johnson-Cook | 200.9 | 0.0355 | 13.3 | 349 |
+| elastic | 200.0 | 0 | 199.9 | 400 |
+| von Mises (finite strain J2) | 200.0 | 0.0308 | 24.1 (elastic precursor) | 389 |
+| Perzyna | 200.0 | 0.0307 | 52.5 | 340 |
+| Norton-Bingham | 200.0 | 0.0307 | 44.0 | 353 |
+| Johnson-Cook | 200.0 | 0.0325 | 13.5 | 391 |
 
 </div>
 
@@ -100,7 +98,7 @@ $\sigma_y (K/2G + 2/3)$ = 0.87 GPa, reached at 21.2 m/s, plateau at the impact v
 - The elastic wave reaches the free face at 1.3 µs. At 1.6 µs the plastic front is arriving: the free face still accelerates
   except in the elastic case (limit about 400 m/s).
 
-!!! warning "Remaining noise"
+!!! note "Remaining noise"
 
-    The velocity wiggles by several m/s near the fronts, and the moving unshocked part by about 4 m/s (light nodes of the free
-    face). The stress of individual material points keeps a noise of about 17 % behind the front.
+    The first cells at the rigid plane are up to 9 m/s too fast, and the stress of individual material points keeps a noise
+    of 1 to 2 % behind the front.

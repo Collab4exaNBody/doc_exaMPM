@@ -9,6 +9,7 @@ global:
   physical_time: 0.0             # current time (mpmxdem: t)
   simulation_end_iteration: 0    # last time step: the loop runs timesteps 0 .. simulation_end_iteration
   compute_loop_continue: true
+  shape_function: linear         # linear (mpmxdem), bspline (quadratic) or gimp
   mpm_vtk_period: 1000           # paraview output period (mpmxdem: vtkPeriod)
   mpm_xyz_period: 1000           # XYZ output period (only if mpm_xyz_output is set, e.g. to mpm_write_xyz)
   mpm_prox_period: 100           # proximity check period (mpmxdem: proxPeriod)

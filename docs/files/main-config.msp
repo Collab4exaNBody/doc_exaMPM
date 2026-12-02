@@ -83,6 +83,26 @@ mpm_artificial_viscosity: nop
 # Grid boundary conditions, e.g. slip_walls. Run after each update of the nodal momentum.
 mpm_grid_bc: nop
 
+# Velocity transfer. mpm_velocity_flip = mpmxdem: the MPs receive the grid acceleration (FLIP), then their new momentum
+# is added to the nodal momentum, which already holds qdot dt (the last increment counts twice in q). The others add
+# the MP momentum first, so that q is the updated grid momentum: mpm_velocity_pic_flip (pic_fraction), mpm_velocity_apic.
+mpm_velocity_flip:
+  - g2p_velocity          # 3a) MP velocity
+  - p2g_momentum          # 3b) updated nodal momentum
+  - mpm_grid_bc           #    grid boundary conditions (hook)
+
+mpm_velocity_pic_flip:
+  - p2g_momentum
+  - mpm_grid_bc
+  - g2p_velocity: { pic_fraction: 0.01 }
+
+mpm_velocity_apic:
+  - p2g_momentum: { affine: true }
+  - mpm_grid_bc
+  - g2p_velocity: { apic: true }
+
+mpm_velocity_update: mpm_velocity_flip
+
 # mp_cells (update_mp_cells, run by mpm_init) is not refreshed here: MPs are never re-binned into cells during the
 # time loop. Run update_mp_cells again after any operator that moves MPs between cells.
 mpm_modified_lagrangian:
@@ -98,9 +118,7 @@ mpm_modified_lagrangian:
   - p2g_contact_forces    #    contact forces to the nodes
   - grid_momentum_rate    # 3) qdot = fb + f, q += qdot dt
   - mpm_grid_bc           #    grid boundary conditions (hook)
-  - g2p_velocity          # 3a) MP velocity
-  - p2g_momentum          # 3b) updated nodal momentum
-  - mpm_grid_bc           #    grid boundary conditions (hook)
+  - mpm_velocity_update   # 3a,3b) MP velocity and updated nodal momentum (hook)
   - mpm_constitutive_model    # 4) strain and stress
   - mpm_artificial_viscosity  #    artificial viscous pressure (hook)
   - mpm_kinematics        # 4a) volume and density (hook)

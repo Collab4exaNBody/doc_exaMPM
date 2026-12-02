@@ -24,6 +24,7 @@ global:
   mpm_prox_period: 100
   mpm_log_period: 1000
   mpm_xyz_period: 1000
+  shape_function: gimp               # continuous gradient; with 'linear' the stress noise is 16 % behind the front
 
 input_data:
   - parameters:
@@ -69,6 +70,9 @@ mpm_constitutive_model:
   - von_mises: { young: 117.0e9, poisson: 0.35, yield_stress: 400.0e6, hardening: 100.09e6 }
 
 mpm_kinematics: update_deformation
+
+# velocity transfer (mpm_velocity_flip = mpmxdem)
+mpm_velocity_update: mpm_velocity_apic
 
 mpm_vtk_output: nop
 mpm_xyz_output: mpm_write_xyz
