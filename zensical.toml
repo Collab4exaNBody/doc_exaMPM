@@ -55,7 +55,10 @@ nav = [
             "User/ConstitutiveModels/index.md",
             "User/ConstitutiveModels/mohr_coulomb.md",
             "User/ConstitutiveModels/hooke_elasticity.md",
-            "User/ConstitutiveModels/von_mises.md"
+            "User/ConstitutiveModels/von_mises.md",
+            "User/ConstitutiveModels/perzyna.md",
+            "User/ConstitutiveModels/norton_bingham.md",
+            "User/ConstitutiveModels/johnson_cook.md"
         ]},
         {"Obstacles & Contacts" = [
             "User/Obstacles/index.md",
@@ -80,7 +83,8 @@ nav = [
         "Tutorials/sphere_on_slope.md",
         "Tutorials/slope_two_layers.md",
         "Tutorials/piles_one.md",
-        "Tutorials/taylor_bar.md"
+        "Tutorials/taylor_bar.md",
+        "Tutorials/planar_impact.md"
     ]},
     {"Developer Guide" = [
         "Developer/index.md",
