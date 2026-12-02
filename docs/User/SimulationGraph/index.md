@@ -55,6 +55,7 @@ flowchart TD
 | `mpm_modified_lagrangian` | one MPM time step ([details](../NumericalScheme/index.md)) | change the scheme |
 | `mpm_constitutive_model` | `nop` | **required**: the constitutive model(s) |
 | `mpm_kinematics` | `update_volume` | `update_deformation` (finite strain, needed by `von_mises`) |
+| `mpm_velocity_update` | `mpm_velocity_flip` | `mpm_velocity_pic_flip`, `mpm_velocity_apic` |
 | `mpm_artificial_viscosity` | `nop` | `artificial_viscosity` (shocks) |
 | `mpm_grid_bc` | `nop` | `slip_walls` |
 | `mpm_vtk_output` | `mpm_write_paraview` | add `save_mp_pos`, change the output |

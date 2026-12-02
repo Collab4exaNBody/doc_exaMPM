@@ -299,7 +299,7 @@ mpmxdem step 5: x_p += dt N_I q_I / m_I (previous position kept in mp_prev_pos).
 
 ### `g2p_velocity`
 
-mpmxdem step 3a: v_p += dt N_I qdot_I / m_I.
+mpmxdem step 3a: v_p += dt N_I qdot_I / m_I (FLIP), or a PIC/FLIP blend or APIC, see [velocity transfer](../NumericalScheme/index.md#velocity-transfer).
 
 | Slot | Flow | Type | Default | Description |
 | :--- | :---: | :--- | :--- | :--- |
@@ -307,6 +307,8 @@ mpmxdem step 3a: v_p += dt N_I qdot_I / m_I.
 | `grid_cell_values` | in | `GridCellValues` | `required` | MPM nodes |
 | `dt` | in | `double` | `required` | time step |
 | `tolmass` | in | `double` | `required` | lighter nodes are ignored |
+| `apic` | in | `bool` | `false` | APIC: velocity of the grid and affine matrix `mp_C` |
+| `pic_fraction` | in | `double` | `0` | part of the grid velocity per step, 0 is FLIP and 1 is PIC |
 
 ### `grid_momentum_rate`
 
@@ -348,12 +350,13 @@ mpmxdem step 1: m_I += N_I m_p. Aborts if an MP is outside the grid, like mpmxde
 
 ### `p2g_momentum`
 
-mpmxdem step 3b: q_I += N_I m_p v_p.
+mpmxdem step 3b: q_I += N_I m_p v_p, or N_I m_p (v_p + C_p (x_I - x_p)) if affine (APIC).
 
 | Slot | Flow | Type | Default | Description |
 | :--- | :---: | :--- | :--- | :--- |
 | `mp_cells` | in | `CellList` | `required` | cells holding MPs |
 | `grid_cell_values` | in/out | `GridCellValues` | `required` | MPM nodes |
+| `affine` | in | `bool` | `false` | APIC: add the affine velocity |
 
 ### `slip_walls`
 

@@ -23,6 +23,7 @@ operators. Notations: $p$ material points, $I$ nodes, $N_I = N_I(\mathbf{x}_p)$.
 | | `p2g_contact_forces` | $\mathbf{f}^b_I = \sum_p N_I\,\mathbf{f}_p$ |
 | 3 | `grid_momentum_rate` | $\dot{\mathbf{q}}_I = \mathbf{f}^b_I + \mathbf{f}_I$, $\mathbf{q}_I \mathrel{+}= \dot{\mathbf{q}}_I\,\Delta t$ |
 | | `mpm_grid_bc` | [grid boundary conditions](#grid-boundary-conditions), `nop` by default |
+| | `mpm_velocity_update` | 3a and 3b below by default, see [velocity transfer](#velocity-transfer) |
 | 3a | `g2p_velocity` | $\mathbf{v}_p \mathrel{+}= \Delta t \sum_I N_I\, \dot{\mathbf{q}}_I / m_I$ |
 | 3b | `p2g_momentum` | $\mathbf{q}_I = \sum_p N_I\, m_p \mathbf{v}_p$ (nodal momentum recomputed from the updated velocities) |
 | | `mpm_grid_bc` | same as above |
@@ -35,6 +36,21 @@ operators. Notations: $p$ material points, $I$ nodes, $N_I = N_I(\mathbf{x}_p)$.
 
 Sums over $I$ only use the nodes heavier than `tolmass`. The list of cells holding material points (`update_mp_cells`)
 is built once, in `mpm_init`.
+
+## Velocity transfer
+
+The hook `mpm_velocity_update` selects how the grid and the material points exchange velocities:
+
+- `mpm_velocity_flip` (default): mpmxdem's scheme, steps 3a and 3b. The nodal momentum already holds
+  $\dot{\mathbf{q}}_I\Delta t$ when the updated particle momentum is added to it: the last increment counts twice.
+- `mpm_velocity_pic_flip`: the momentum of the material points is added to the grid first, then
+  $\mathbf{v}_p = (1 - \alpha)\,\mathbf{v}_p^{FLIP} + \alpha \sum_I N_I\, \mathbf{q}_I / m_I$, $\alpha$ = `pic_fraction` per step (0.01).
+- `mpm_velocity_apic`: same order, with $\mathbf{v}_p = \sum_I N_I\, \mathbf{q}_I / m_I$ and an affine matrix $C_p$ (`mp_C`):
+  $\mathbf{q}_I = \sum_p N_I\, m_p \left(\mathbf{v}_p + C_p\,(\mathbf{x}_I - \mathbf{x}_p)\right)$ (Jiang et al., 2015).
+
+```yaml
+mpm_velocity_update: mpm_velocity_apic
+```
 
 ## Kinematics
 
