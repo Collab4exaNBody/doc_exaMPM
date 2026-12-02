@@ -31,6 +31,17 @@ The physics of exaMPM (shape functions, modified Lagrangian scheme, Mohr-Coulomb
 is ported from [mpmxdem](https://github.com/richefeu/mpmxdem), an MPM code that can also embed periodic DEM
 simulations at the material points to build a numerically homogenized constitutive law.
 
+## Finite strain plasticity
+
+The `von_mises` model and the Taylor bar analysis follow:
+
+- J. C. Simo. *Algorithms for static and dynamic multiplicative plasticity that preserve the classical return mapping
+  schemes of the infinitesimal theory.* Computer Methods in Applied Mechanics and Engineering 99, 61–112, 1992.
+- E. A. de Souza Neto, D. Perić, D. R. J. Owen. *Computational Methods for Plasticity: Theory and Applications.* Wiley,
+  2008.
+- G. I. Taylor. *The use of flat-ended projectiles for determining dynamic yield stress. I. Theoretical
+  considerations.* Proceedings of the Royal Society of London A 194, 289–299, 1948.
+
 ## Related codes
 
 - [exaStamp](https://github.com/Collab4exaNBody/exaStamp) — molecular dynamics on exaNBody

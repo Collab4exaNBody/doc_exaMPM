@@ -1,4 +1,4 @@
-# pvbatch render_example.py <run dir> <step> <out.png> <mp radius> <color: pressure|height|type> [azimuth elevation zoom pad]
+# pvbatch render_example.py <run dir> <step> <out.png> <mp radius> <color: pressure|height|type|eps_p> [azimuth elevation zoom pad]
 import sys, glob, os
 from paraview.simple import *
 
@@ -8,6 +8,14 @@ el = float(sys.argv[7]) if len(sys.argv) > 7 else 25.0
 zoom = float(sys.argv[8]) if len(sys.argv) > 8 else 1.0
 pad = float(sys.argv[9]) if len(sys.argv) > 9 else 0.0  # camera framed on the MPs, bounds enlarged by pad (m)
 pv = os.path.join(run, "mpm_paraview")
+
+
+def apply_viridis(lut):
+    try:
+        lut.ApplyPreset("Viridis (matplotlib)", True)
+    except RuntimeError:  # renamed in ParaView 6
+        lut.ApplyPreset("Viridis", True)
+
 
 view = CreateView("RenderView")
 view.ViewSize = [1600, 1000]
@@ -34,6 +42,8 @@ if color == "pressure":
 elif color == "height":
     src = Calculator(Input=mps, ResultArrayName="height", Function="coordsY")
     arr = "height"
+elif color == "eps_p":
+    src, arr = mps, "mp_eps_p"
 else:
     src, arr = mps, "type"
 d = Show(src, view)
@@ -43,7 +53,7 @@ d.ShaderPreset = "Sphere"
 ColorBy(d, ("POINTS", arr))
 lut = GetColorTransferFunction(arr)
 if color == "pressure":
-    lut.ApplyPreset("Viridis (matplotlib)", True)
+    apply_viridis(lut)
     import numpy as np
     from vtk.numpy_interface import dataset_adapter as dsa
     data = servermanager.Fetch(MergeBlocks(Input=src))
@@ -56,10 +66,23 @@ if color == "pressure":
     bar.TitleFontSize = bar.LabelFontSize = 20
     d.SetScalarBarVisibility(view, True)
 elif color == "height":
-    lut.ApplyPreset("Viridis (matplotlib)", True)
+    apply_viridis(lut)
     d.RescaleTransferFunctionToDataRange(False, True)
     bar = GetScalarBar(lut, view)
     bar.Title = "height (m)"
+    bar.ComponentTitle = ""
+    bar.TitleColor = bar.LabelColor = [0.1, 0.1, 0.1]
+    bar.TitleFontSize = bar.LabelFontSize = 20
+    d.SetScalarBarVisibility(view, True)
+elif color == "eps_p":
+    apply_viridis(lut)
+    import numpy as np
+    from vtk.numpy_interface import dataset_adapter as dsa
+    data = servermanager.Fetch(MergeBlocks(Input=src))
+    e = np.asarray(dsa.WrapDataObject(data).PointData[arr])
+    lut.RescaleTransferFunction(0.0, float(np.percentile(e, 98)))
+    bar = GetScalarBar(lut, view)
+    bar.Title = "equivalent plastic strain"
     bar.ComponentTitle = ""
     bar.TitleColor = bar.LabelColor = [0.1, 0.1, 0.1]
     bar.TitleFontSize = bar.LabelFontSize = 20

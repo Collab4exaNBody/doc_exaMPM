@@ -18,7 +18,7 @@ mpm_constitutive_model:
 
 ## Strain increment
 
-All models start from the same strain increment, computed from the nodal velocities $\mathbf{v}_I = \mathbf{q}_I / m_I$
+The small strain models (`mohr_coulomb`, `hooke_elasticity`) start from the same strain increment, computed from the nodal velocities $\mathbf{v}_I = \mathbf{q}_I / m_I$
 of the nodes heavier than `tolmass`:
 
 $$
@@ -33,7 +33,15 @@ $$
 | :--- | :--- | :--- |
 | [Mohr-Coulomb](mohr_coulomb.md) | `mohr_coulomb` | `MohrCoulomb` |
 | [Linear elasticity](hooke_elasticity.md) | `hooke_elasticity` | `HookeElasticity` |
+| [Von Mises, finite strain](von_mises.md) | `von_mises` | — |
 
 </div>
 
-Both models run on the GPU.
+All the models run on the GPU.
+
+## Large deformations
+
+- `von_mises` uses the deformation gradient increment $\Delta F = I + \Delta t\,L$ instead of $\Delta\varepsilon$ and
+  needs `mpm_kinematics: update_deformation` (see [Numerical Scheme](../NumericalScheme/index.md#kinematics)).
+- `mohr_coulomb` with `objective_rate: true` first rotates its state by the spin (Jaumann rate).
+- `hooke_elasticity` is small strain only.

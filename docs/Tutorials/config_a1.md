@@ -25,7 +25,7 @@ slides down the inclined plane of a `LeftBiplanar` obstacle and spreads on its h
   onto the slope.
 - `set_k0_stress` initializes the geostatic stress, with $K_0 = \nu / (1 - \nu)$.
 - The grid is large (240 × 80 × 110 elements, 2.2 million nodes) for few material points: the per-node operators
-  dominate the run time.
+  only loop over the [active nodes](../User/Grid/index.md#active-nodes).
 
 ## Run
 

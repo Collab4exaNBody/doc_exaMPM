@@ -32,7 +32,8 @@ At each time step, `exaMPM` runs mpmxdem's *modified Lagrangian* (MUSL-like) alg
 2. integration of the nodal momentum;
 3. grid-to-particle transfer (G2P) of the velocity, then re-projection of the momentum on the grid;
 4. strain increment and stress update by the constitutive model of each material point;
-5. update of the volume and of the material point positions.
+5. update of the volume (mpmxdem's formula, or finite strain kinematics from the deformation gradient) and of the
+   material point positions.
 
 The background grid is a regular grid of hexahedra with trilinear shape functions. Rigid obstacles interact with the
 material points through a penalty contact law with friction. See [Numerical Scheme](../User/NumericalScheme/index.md)
@@ -50,5 +51,6 @@ for the details.
 ## Status
 
 `exaMPM` is a prototype. The five 3D examples of mpmxdem that can be ported are ported and validated against mpmxdem
-(see [Tutorials](../Tutorials/index.md)). MPI runs are not supported yet: material points are not re-binned into
+(see [Tutorials](../Tutorials/index.md)). A finite strain Taylor bar impact, not part of mpmxdem, has been added; it is
+not compared with reference data yet. MPI runs are not supported yet: material points are not re-binned into
 cells when they move, and ghost exchanges of nodal values are not wired.

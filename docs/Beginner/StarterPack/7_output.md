@@ -4,7 +4,7 @@ icon: material/content-save-outline
 
 # Output Data
 
-By default, `mpm_begin_iteration` writes, at the first step and then periodically:
+`mpm_begin_iteration` writes, at the first step and then periodically:
 
 <div class="center-table" markdown>
 
@@ -13,6 +13,7 @@ By default, `mpm_begin_iteration` writes, at the first step and then periodicall
 | log line (screen and file) | `mpm_log_period` | `ExaMPMOutputDir/log.txt` |
 | material points (ParaView) | `mpm_vtk_period` | `mpm_paraview/mpm_<step>.pvtp` |
 | obstacle surfaces (ParaView) | `mpm_vtk_period` | `mpm_paraview/obstacles_<step>.vtk` |
+| material points (XYZ, off by default) | `mpm_xyz_period` | `mpm_xyz/mpm_<step>.xyz` |
 
 </div>
 
@@ -38,6 +39,9 @@ mpm_log_extra: print_obstacles
 
 # also write the MP positions in mpmxdem's mpPos<n>.txt format
 mpm_vtk_output: [ mpm_write_paraview, save_mp_pos ]
+
+# also write extended XYZ files, e.g. for OVITO
+mpm_xyz_output: mpm_write_xyz
 ```
 
 See [Outputs](../../User/Outputs/index.md) for the fields written and [Visualization](../../User/Outputs/visualization.md)

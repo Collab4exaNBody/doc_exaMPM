@@ -54,7 +54,8 @@ nav = [
         {"Constitutive Models" = [
             "User/ConstitutiveModels/index.md",
             "User/ConstitutiveModels/mohr_coulomb.md",
-            "User/ConstitutiveModels/hooke_elasticity.md"
+            "User/ConstitutiveModels/hooke_elasticity.md",
+            "User/ConstitutiveModels/von_mises.md"
         ]},
         {"Obstacles & Contacts" = [
             "User/Obstacles/index.md",
@@ -78,7 +79,8 @@ nav = [
         "Tutorials/config_a1.md",
         "Tutorials/sphere_on_slope.md",
         "Tutorials/slope_two_layers.md",
-        "Tutorials/piles_one.md"
+        "Tutorials/piles_one.md",
+        "Tutorials/taylor_bar.md"
     ]},
     {"Developer Guide" = [
         "Developer/index.md",

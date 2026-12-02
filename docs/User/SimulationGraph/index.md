@@ -35,10 +35,12 @@ flowchart TD
   loop --> next[next_time_step]
   loop --> stop[mpm_compute_loop_stop]
   begin --> vtk[mpm_vtk_if: mpm_vtk_output]
+  begin --> xyz[mpm_xyz_if: mpm_xyz_output]
   begin --> log[mpm_log_if: mpm_print_log]
   begin --> prox[mpm_prox_if: check_proximity]
   log --> extra[mpm_log_extra]
   ml --> cm[mpm_constitutive_model]
+  ml --> kin[mpm_kinematics]
 ```
 
 <div class="center-table" markdown>
@@ -50,12 +52,15 @@ flowchart TD
 | `mpm_begin_iteration` | triggers and runs the periodic outputs, log and proximity check | — |
 | `mpm_modified_lagrangian` | one MPM time step ([details](../NumericalScheme/index.md)) | change the scheme |
 | `mpm_constitutive_model` | `nop` | **required**: the constitutive model(s) |
+| `mpm_kinematics` | `update_volume` | `update_deformation` (finite strain, needed by `von_mises`) |
 | `mpm_vtk_output` | `mpm_write_paraview` | add `save_mp_pos`, change the output |
 | `mpm_write_paraview` | ParaView files of the MPs and obstacles | change the fields written |
+| `mpm_xyz_output` | `nop` | `mpm_write_xyz`: XYZ files for OVITO |
+| `mpm_write_xyz` | extended XYZ files of the MPs | change the fields written |
 | `mpm_print_log` | `simulation_state`, `print_simulation_state`, `mpm_log_extra` | — |
 | `mpm_log_extra` | `nop` | e.g. `print_obstacles` |
 
 </div>
 
-The periods are the global values `mpm_vtk_period`, `mpm_log_period` and `mpm_prox_period`; each output also runs at
+The periods are the global values `mpm_vtk_period`, `mpm_xyz_period`, `mpm_log_period` and `mpm_prox_period`; each output also runs at
 the first step. The full file is shown in [Default YAML](default_yaml.md).

@@ -20,8 +20,10 @@ mpm_constitutive_model:
 | `friction_angle` | friction angle (rad) | `0.5` |
 | `cohesion` | cohesion (Pa) | `0` |
 | `dilatancy_angle` | dilatancy angle (rad) | `0.3` |
+| `objective_rate` | Jaumann rotation of the state first, for large rotations (`false`: as mpmxdem) | `false` |
 
-Two models are available: `mohr_coulomb` and `hooke_elasticity` (linear elasticity). A two-material deck looks like:
+Three models are available: `mohr_coulomb`, `hooke_elasticity` (linear elasticity) and `von_mises` (finite strain
+plasticity of metals, to use with `mpm_kinematics: update_deformation`). A two-material deck looks like:
 
 ```yaml linenums="1"
 mpm_constitutive_model:

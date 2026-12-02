@@ -33,7 +33,18 @@ The continuous integration of exaMPM builds onika and exaNBody from their `main`
       `move_mp`, `set_k0_stress`.
     - Constitutive models `mohr_coulomb` and `hooke_elasticity`.
     - GPU port of every per-MP and per-node kernel.
+    - Finite strain: deformation gradient `mp_F` (`update_deformation`, hook `mpm_kinematics`) and J2 plasticity
+      `von_mises`; Jaumann rotation in `mohr_coulomb` (`objective_rate`).
+    - `set_mp_grid`: `shape: cylinder` and initial `velocity`.
+    - New example `taylor_bar` (copper Taylor impact) with its analysis script.
+    - Extended XYZ output for OVITO (`mpm_xyz_output: mpm_write_xyz`).
+    - Regression checks: `check_simulation_state` and `<name>_check.msp` decks run by `ctest`.
     - exaDEM-like log line (`simulation_state`, `print_simulation_state`) and ParaView outputs of the obstacles.
+
+    **⚡ Performance**
+
+    - The per-node operators only loop over the nodes of the material point stencils (`active_nodes`, listed by
+      `reset_nodes`), and `update_mp_cells` runs once, in `mpm_init`.
 
     **🧪 Differences with mpmxdem**
 

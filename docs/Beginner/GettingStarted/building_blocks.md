@@ -15,6 +15,7 @@ Operator    : set_mp_grid
 
 Description : Fills a box with cubic material points of side 'size', at rest and stress free, like mpmxdem's
 set_MP_grid command. Also sets the previous position to the current one (mpmxdem: MPMbox::init).
+...
 Slots       :
   density
     flow IN

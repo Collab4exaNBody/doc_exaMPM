@@ -13,9 +13,9 @@ exaMPM/
 ├── include/exaMPM/         # shared headers: fields, shape function, kernels, obstacles, setup helpers
 ├── src/                    # one plugin per directory, one operator per file
 │   ├── grid/               #   exaMPMGrid: grid flavor, MPM nodes
-│   ├── io/                 #   exaMPMIO: parameters, material point setup, log, outputs
-│   ├── numericalscheme/    #   exaMPMNumericalScheme: P2G / grid update / G2P steps
-│   ├── constitutivemodel/  #   exaMPMConstitutiveModel: mohr_coulomb, hooke_elasticity
+│   ├── io/                 #   exaMPMIO: parameters, material point setup, log, outputs, checks
+│   ├── numericalscheme/    #   exaMPMNumericalScheme: P2G / grid update / G2P steps, kinematics
+│   ├── constitutivemodel/  #   exaMPMConstitutiveModel: mohr_coulomb, hooke_elasticity, von_mises
 │   ├── driver/             #   exaMPMDriver: obstacles and their motion, obstacle outputs
 │   └── interaction/        #   exaMPMInteraction: contact laws and forces
 ├── data/config/            # main-config.msp, config_globals.msp

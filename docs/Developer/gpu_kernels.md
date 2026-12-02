@@ -15,7 +15,9 @@ the kernel writes. `EXAMPM_GPU_PARTICLE_FUNCTOR(F)` declares the functor GPU com
 
 ## Per-node kernels
 
-Node loops use onika's `parallel_for` over the cells; `mpm_nodes(grid_cell_values)` gives raw pointers to the nodal
+Node loops use onika's `parallel_for` over `active_nodes`, the nodes of the material point stencils listed by
+`reset_nodes` (never over all the nodes: most are empty). Nodal values written outside this list are not zeroed at the
+next step. `mpm_nodes(grid_cell_values)` gives raw pointers to the nodal
 fields. `EXAMPM_GPU_FOR_FUNCTOR(F)` declares the functor GPU compatible:
 
 ```cpp linenums="1"
@@ -23,8 +25,11 @@ struct GridMomentumRate
 {
   MPMNodes nodes;
   double dt;
-  ONIKA_HOST_DEVICE_FUNC void operator()(size_t c) const
+  const size_t* list;  // nodes to update (nullptr: all nodes)
+
+  ONIKA_HOST_DEVICE_FUNC void operator()(size_t n) const
   {
+    const size_t c = list ? list[n] : n;
     const size_t i = c * nodes.stride;
     for (int d = 0; d < 3; d++)
     {
@@ -36,8 +41,11 @@ struct GridMomentumRate
 EXAMPM_GPU_FOR_FUNCTOR(GridMomentumRate)
 
 // in execute():
-onika::parallel::parallel_for(grid_cell_values->number_of_cells(),
-                              GridMomentumRate{mpm_nodes(*grid_cell_values), *dt}, parallel_execution_context());
+const bool sparse = active_nodes.has_value();   // OPTIONAL slot
+const size_t n = sparse ? active_nodes->size() : grid_cell_values->number_of_cells();
+if (n == 0) return;
+GridMomentumRate func{mpm_nodes(*grid_cell_values), *dt, sparse ? active_nodes->data() : nullptr};
+onika::parallel::parallel_for(n, func, parallel_execution_context());
 ```
 
 ## Rules inside a kernel
@@ -50,7 +58,7 @@ onika::parallel::parallel_for(grid_cell_values->number_of_cells(),
   (`PRIVATE` slots of the operator).
 - Small linear algebra: `Vec3d`, `Mat3d` and their functions (`dot`, `cross`, `norm`, `transpose`, ...) from
   onika, and `include/exaMPM/mat9.h` (port of toofus `mat9`, with the symmetric eigen decomposition used by
-  Mohr-Coulomb).
+  Mohr-Coulomb and von Mises).
 
 !!! tip "Checking that a kernel runs on the GPU"
 

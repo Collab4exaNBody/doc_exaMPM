@@ -1,0 +1,77 @@
+# Taylor bar impact test: a copper cylinder hits a rigid frictionless wall at 190 m/s.
+# Bar: L0 = 25.4 mm, D0 = 7.6 mm, axis y. Copper: rho = 8930 kg/m3, E = 117 GPa, nu = 0.35, finite strain J2
+# plasticity (von_mises: Hencky elasticity, yield stress 400 MPa, linear hardening from a tangent modulus
+# Et = 100 MPa: H = E Et / (E - Et)) with finite strain kinematics (mpm_kinematics: update_deformation).
+# Small strain Tresca variant (mpmxdem kinematics): mohr_coulomb with friction_angle 0, dilatancy_angle 0,
+# cohesion 200e6 and objective_rate: true, without the mpm_kinematics line.
+# SI units. 7000 steps of 10 ns = 70 us: the bar has stopped (kinetic energy < 0.2 % of the initial one).
+# Outputs: the XYZ trajectory mpm_xyz/mpm_*.xyz every 1000 steps (open the sequence in OVITO, ~46 MB per frame), and
+# the final MP positions in mpm_mppos/; then run 'python3 taylor_bar_analysis.py' for the final length, the mushroom
+# diameter, the undeformed length and the yield stress estimated by Taylor's 1948 formula.
+# Add '--nogpu false' to run on the GPU (about 4 min on a laptop GPU, as on 8 CPU threads).
+# Grid convergence (2026-12-02; h, MP size = h/2, dt ~0.1 h/c_p, kn and tolmass scaled with the MP mass):
+#   h = 0.8 mm:  L1/L0 = 0.797  D1/D0 = 1.75  (18k MPs)
+#   h = 0.4 mm:  L1/L0 = 0.753  D1/D0 = 1.87  (143k MPs, this deck)
+#   h = 0.2 mm:  L1/L0 = 0.749  D1/D0 = 1.90  (1.15M MPs, dt = 5 ns, 33 min on a laptop GPU)
+
+configuration:
+  nogpu: true
+
+global:
+  dt: 1.0e-8                         # ~0.11 h / c_p (h / c_p = 0.4 mm / 4.6 km/s = 87 ns); 0.23 h/c_p diverges
+  simulation_end_iteration: 6999     # 70 us
+  mpm_vtk_period: 1000
+  mpm_prox_period: 100
+  mpm_log_period: 500
+  mpm_xyz_period: 1000
+
+input_data:
+  - parameters:
+      gravity: [ 0.0 , 0.0 , 0.0 ]
+      # an MP weighs 7.1e-8 kg: the default (1e-6 kg) would ignore every node. Much lighter nodes make the MP
+      # velocities (g2p_velocity, qdot / m) blow up: 1e-10 diverges after the rebound, 1e-12 at 20 us.
+      tolmass: 1.0e-9
+  # MPM grid: 60 x 68 x 60 elements of 0.4 mm, one exaNBody cell per node, domain shifted by -h/2
+  - domain:
+      cell_size: 0.4e-3
+      grid_dims: [ 61 , 69 , 61 ]
+      bounds: [ [ -0.2e-3 , -0.2e-3 , -0.2e-3 ] , [ 24.2e-3 , 27.4e-3 , 24.2e-3 ] ]
+      periodic: [ false , false , false ]
+      expandable: false
+  - grid_flavor_mpm
+  - init_rcb_grid
+  # MPs of 0.2 mm (2 x 2 x 2 per element) in the cylinder of axis y inscribed in the box, centred at x = z = 12 mm.
+  # The upper corner is 1e-9 m further so that the MP count (truncated) is not hit by rounding.
+  - set_mp_grid:
+      group: 0
+      density: 8930.
+      lower: [ 8.2e-3 , 1.0e-3 , 8.2e-3 ]
+      upper: [ 15.800000001e-3 , 26.400000001e-3 , 15.800000001e-3 ]
+      size: 0.2e-3
+      shape: cylinder
+      axis: 1
+      velocity: [ 0.0 , -190.0 , 0.0 ]
+  # rigid wall y = 1 mm, normal +y (same corner order as sphere_impacting_structure)
+  - obstacles:
+      obstacles:
+        - "Plane 1 0.0 1.0e-3 0.0 24.0e-3 1.0e-3 0.0 24.0e-3 1.0e-3 24.0e-3 0.0 1.0e-3 24.0e-3"
+  # stiff (kn ~ 10 E x MP size), elastic (en2 = 1) and frictionless wall
+  - contact_laws:
+      set: [ "mu 0 1 0.0", "kn 0 1 2.0e8", "en2 0 1 1.0", "kt 0 1 0.0" ]
+
+init_epilog: mpm_init
+compute_loop: mpm_compute_loop
+
+mpm_constitutive_model:
+  - von_mises: { group: 0, young: 117.0e9, poisson: 0.35, yield_stress: 400.0e6, hardening: 100.09e6 }
+
+mpm_kinematics: update_deformation
+
+mpm_vtk_output: nop             # set to mpm_write_paraview to get VTK files
+mpm_xyz_output: mpm_write_xyz
+
+simulation_epilog:
+  - simulation_state
+  - print_simulation_state: { log_file: "ExaMPMOutputDir/log.txt" }
+  - save_mp_pos: { directory: "mpm_mppos" }
+  - mpm_xyz_output      # last frame of the trajectory (the loop outputs come at the start of each step)

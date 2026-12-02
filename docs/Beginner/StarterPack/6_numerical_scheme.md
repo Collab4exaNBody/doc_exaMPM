@@ -34,8 +34,10 @@ flowchart TD
   D --> E[grid_momentum_rate]
   E --> F[g2p_velocity, p2g_momentum]
   F --> G[mpm_constitutive_model]
-  G --> H[update_volume, g2p_position]
+  G --> H[mpm_kinematics, g2p_position]
 ```
 
-You normally do not change it. See [Numerical Scheme](../../User/NumericalScheme/index.md) for the equations of each
+`mpm_kinematics` is a hook: `update_volume` (mpmxdem) by default, `update_deformation` for finite strain models.
+
+You normally do not change the rest. See [Numerical Scheme](../../User/NumericalScheme/index.md) for the equations of each
 operator.

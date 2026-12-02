@@ -25,11 +25,13 @@ Sizes grid_cell_values on the particle grid and adds the MPM nodal fields (mpm_m
 
 ### `reset_nodes`
 
-Sets every nodal value to 0 (discards the previous grid).
+Discards the previous grid, then lists the nodes this step will use: sets to 0 every nodal value on the first call or after a resize, otherwise only those of active_nodes (nodes written by the previous step), then sets active_nodes to the nodes of the shape function stencils of the MPs. No operator may write nodal values outside active_nodes, and MPs must not move before the last P2G operator.
 
 | Slot | Flow | Type | Default | Description |
 | :--- | :---: | :--- | :--- | :--- |
+| `mp_cells` | in | `CellList` | `required` | cells holding MPs |
 | `grid_cell_values` | in/out | `GridCellValues` | `required` | MPM nodes |
+| `active_nodes` | in/out | `CellList` |  | in: nodes written by the previous step; out: nodes of the MP stencils (unordered, no duplicates) |
 
 ### `update_mp_cells`
 
@@ -62,6 +64,18 @@ Fills a Blender object with cubic material points of side 'size' (MP centres on 
 | `file` | in | `std::string` | `required` | Blender geometry file |
 | `format` | in | `std::string` | `"coords"` | 'coords': 'Object n x y z ...' file of the getCoord script (mpmxdem: blender_set_MP_grid),  each object being a prism along z; 'stl': ASCII STL closed mesh (blender_set_MP_grid2) |
 | `size` | in | `double` | `required` | side of the cubic material points |
+
+### `check_simulation_state`
+
+Compares the reduced MPM quantities with reference values and aborts if one differs: |value - ref| > atol + rtol * max(|value|, |ref|). Run simulation_state first. Without reference, prints the current values in YAML. Names: see [Tests](../../Developer/tests.md#regression-checks).
+
+| Slot | Flow | Type | Default | Description |
+| :--- | :---: | :--- | :--- | :--- |
+| `mpm_simulation_state` | in | `MPMSimulationState` | `required` | reduced MPM quantities |
+| `mpm_obstacles` | in | `MPMObstacles` | `optional` | rigid obstacles |
+| `reference` | in | `std::map<std::string,double>` | `optional` | reference values by name; if not given, the current values are printed as a reference block |
+| `rtol` | in | `double` | `1.e-6` | relative tolerance |
+| `atol` | in | `double` | `1.e-12` | absolute tolerance |
 
 ### `move_mp`
 
@@ -118,7 +132,7 @@ Geostatic initial stress, like mpmxdem's set_K0_stress command: with d the depth
 
 ### `set_mp_grid`
 
-Fills a box with cubic material points of side 'size', at rest and stress free, like mpmxdem's set_MP_grid command. Also sets the previous position to the current one (mpmxdem: MPMbox::init).
+Fills a box with cubic material points of side 'size', at rest and stress free, like mpmxdem's set_MP_grid command. Also sets the previous position to the current one (mpmxdem: MPMbox::init). With shape: cylinder, only the MPs whose centre is inside the cylinder inscribed in the box along 'axis' are kept (radius = half of the smaller side of the cross-section). 'velocity' gives all the MPs an initial velocity.
 
 | Slot | Flow | Type | Default | Description |
 | :--- | :---: | :--- | :--- | :--- |
@@ -127,16 +141,20 @@ Fills a box with cubic material points of side 'size', at rest and stress free, 
 | `lower` | in | `Vec3d` | `required` | lower corner of the box (x0, y0, z0) |
 | `upper` | in | `Vec3d` | `required` | upper corner of the box (x1, y1, z1) |
 | `size` | in | `double` | `required` | side of the cubic material points |
+| `shape` | in | `std::string` | `"box"` | box, or cylinder: only the MPs of the box inside the cylinder inscribed in it along 'axis' |
+| `axis` | in | `long` | `1` | cylinder axis: 0 (x), 1 (y) or 2 (z) |
+| `velocity` | in | `Vec3d` | `[0, 0, 0]` | initial velocity of the MPs |
 
 ### `simulation_state`
 
-Global MPM quantities for the log (MPs, active nodes, contacts, mass, volume, kinetic energy, max |v|, mean pressure).
+Global MPM quantities for the log (MPs, active nodes, contacts, mass, volume, kinetic energy, max |v|, mean pressure) and bounding box of the MPs.
 
 | Slot | Flow | Type | Default | Description |
 | :--- | :---: | :--- | :--- | :--- |
 | `mp_cells` | in | `CellList` | `required` | cells holding MPs |
 | `grid_cell_values` | in | `GridCellValues` | `optional` | MPM nodal values (active nodes count) |
 | `tolmass` | in | `double` | `1.e-6` | a node is active if its mass is above tolmass |
+| `active_nodes` | in | `CellList` | `optional` | nodes of the MP stencils (reset_nodes): only these are counted, if given |
 | `mpm_obstacles` | in | `MPMObstacles` | `optional` | rigid obstacles (contact count) |
 | `mpm_simulation_state` | out | `MPMSimulationState` |  | reduced MPM quantities |
 
@@ -158,7 +176,7 @@ mpmxdem step 4 with the HookeElasticity model: strain increment from q_I/m_I, th
 
 ### `mohr_coulomb`
 
-mpmxdem step 4 with the MohrCoulomb model: strain increment from q_I/m_I, elastic predictor and return mapping in the principal stress space.
+mpmxdem step 4 with the MohrCoulomb model: strain increment from q_I/m_I, elastic predictor and return mapping in the principal stress space. objective_rate: true first rotates strain, stress and plastic stress by the spin W = skew(L) (Jaumann rate).
 
 | Slot | Flow | Type | Default | Description |
 | :--- | :---: | :--- | :--- | :--- |
@@ -172,6 +190,23 @@ mpmxdem step 4 with the MohrCoulomb model: strain increment from q_I/m_I, elasti
 | `friction_angle` | in | `double` | `0.5` | friction angle (rad) |
 | `cohesion` | in | `double` | `0.0` | cohesion |
 | `dilatancy_angle` | in | `double` | `0.3` | dilatancy angle (rad) |
+| `objective_rate` | in | `bool` | `false` | rotate strain and stress with the spin first (Jaumann rate, large rotations); false = mpmxdem |
+
+### `von_mises`
+
+Finite strain J2 plasticity: Hencky (logarithmic) elasticity, von Mises yield with linear isotropic hardening, exponential map return (Simo 1992). Outputs the Cauchy stress (mp_stress) and the elastic logarithmic strain (mp_strain). Use with mpm_kinematics: update_deformation. Aborts if an MP is inverted.
+
+| Slot | Flow | Type | Default | Description |
+| :--- | :---: | :--- | :--- | :--- |
+| `mp_cells` | in | `CellList` | `required` | cells holding MPs |
+| `grid_cell_values` | in | `GridCellValues` | `required` | MPM nodes |
+| `dt` | in | `double` | `required` | time step |
+| `tolmass` | in | `double` | `required` | lighter nodes are ignored |
+| `group` | in | `long` | `-1` | MP group using this model, -1 for all |
+| `young` | in | `double` | `required` | Young modulus |
+| `poisson` | in | `double` | `required` | Poisson ratio |
+| `yield_stress` | in | `double` | `required` | initial yield stress |
+| `hardening` | in | `double` | `0.0` | linear isotropic hardening modulus H (yield stress + H eps_p); from a tangent modulus Et of the uniaxial curve, H = E Et / (E - Et) |
 
 ## exaMPMNumericalScheme
 
@@ -199,12 +234,13 @@ mpmxdem step 3a: v_p += dt N_I qdot_I / m_I.
 
 ### `grid_momentum_rate`
 
-mpmxdem step 3: qdot_I = fb_I + f_I, q_I += qdot_I dt.
+mpmxdem step 3: qdot_I = fb_I + f_I, q_I += qdot_I dt (on active_nodes only, if given).
 
 | Slot | Flow | Type | Default | Description |
 | :--- | :---: | :--- | :--- | :--- |
 | `grid_cell_values` | in/out | `GridCellValues` | `required` | MPM nodes |
 | `dt` | in | `double` | `required` | time step |
+| `active_nodes` | in | `CellList` | `optional` | nodes of the MP stencils (reset_nodes); without it, every node is updated |
 
 ### `p2g_contact_forces`
 
@@ -242,6 +278,17 @@ mpmxdem step 3b: q_I += N_I m_p v_p.
 | :--- | :---: | :--- | :--- | :--- |
 | `mp_cells` | in | `CellList` | `required` | cells holding MPs |
 | `grid_cell_values` | in/out | `GridCellValues` | `required` | MPM nodes |
+
+### `update_deformation`
+
+Finite strain kinematics, replacing mpmxdem's update_volume (hook mpm_kinematics): dF = I + dt L (L = velocity gradient from the nodal velocities q/m), F <- dF F, V <- det(dF) V, rho <- rho / det(dF), so that V = det(F) V0. Run after the constitutive model (same nodal velocities) and before g2p_position.
+
+| Slot | Flow | Type | Default | Description |
+| :--- | :---: | :--- | :--- | :--- |
+| `mp_cells` | in | `CellList` | `required` | cells holding MPs |
+| `grid_cell_values` | in | `GridCellValues` | `required` | MPM nodes |
+| `dt` | in | `double` | `required` | time step |
+| `tolmass` | in | `double` | `required` | lighter nodes are ignored |
 
 ### `update_mass`
 

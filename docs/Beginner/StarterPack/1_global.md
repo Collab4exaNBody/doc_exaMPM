@@ -21,6 +21,7 @@ values are defined in `data/config/config_globals.msp`:
     | `simulation_end_iteration` | last time step: the loop runs the steps `0 .. simulation_end_iteration` | `int` | `0` |
     | `compute_loop_continue` | loop condition, set to false by the loop itself | `bool` | `true` |
     | `mpm_vtk_period` | ParaView output period (steps) | `int` | `1000` |
+    | `mpm_xyz_period` | XYZ output period (steps), used if `mpm_xyz_output` is set | `int` | `1000` |
     | `mpm_prox_period` | period of the proximity check of the contacts (steps) | `int` | `100` |
     | `mpm_log_period` | log line period (steps) | `int` | `1000` |
 
@@ -34,5 +35,7 @@ global:
 
 !!! warning "Time step"
 
-    MPM with explicit time integration is conditionally stable: `dt` must stay below the time for an elastic wave
-    to cross one grid element, $\Delta t < h / c$ with $c = \sqrt{E/\rho}$ (times a safety factor).
+    MPM with explicit time integration is conditionally stable. Keep $\Delta t \lesssim 0.1\, h / c_p$, with $c_p$ the
+    P-wave speed of the material, and halve `dt` when halving $h$: the [Taylor bar](../../Tutorials/taylor_bar.md) is
+    stable at $0.11\, h / c_p$ but diverges at $0.23\, h / c_p$ for $h = 0.2$ mm, long before the classical limit
+    $h / c_p$.

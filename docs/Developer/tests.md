@@ -12,8 +12,7 @@ add_omp_test(config_a1         # 1 thread, 2 threads (_omp); extra arguments are
              --set-global-simulation_end_iteration 99 --set-global-mpm_vtk_period 50)
 ```
 
-MPM decks use `add_omp_test` (no MPI support yet) with a reduced number of steps, so that the whole suite runs in about a
-minute. Each example is a folder `example/<name>/` holding `<name>.msp` and the files it reads.
+MPM decks use `add_omp_test` (no MPI support yet) with a reduced number of steps, so that the whole suite stays short. Each example is a folder `example/<name>/` holding `<name>.msp` and the files it reads.
 It is copied to `<build>/example/<name>/` and its tests run there, so that their outputs stay out of the sources.
 `<build>/example/exaMPM` is a link to the exaMPM wrapper, so every example runs the same way:
 
@@ -25,6 +24,30 @@ cd build-exampm/example/piles_one && ../exaMPM piles_one.msp
 ctest --test-dir build-exampm --output-on-failure
 ctest --test-dir build-exampm -R Example_ExaMPM_config_a1
 ```
+
+## Regression checks
+
+When the folder of an example holds `<name>_check.msp`, `ctest` passes it as a second input file
+(`exaMPM <name>.msp <name>_check.msp ...`). It overrides `simulation_epilog` to run `check_simulation_state`:
+
+```yaml linenums="1"
+simulation_epilog:
+  - simulation_state
+  - check_simulation_state:
+      rtol: 1.0e-6
+      reference:
+        mp_count: 8740
+        active_nodes: 707
+        mean_pressure: 1951.5749945305063
+        # ...
+```
+
+The run aborts if $|v - v_{ref}| > \mathrm{atol} + \mathrm{rtol}\,\max(|v|, |v_{ref}|)$ for one value. The names are
+`mp_count`, `active_nodes`, `contacts`, `mass`, `volume`, `kinetic_energy`, `max_velocity`, `mean_pressure`, the bounding
+box of the material points `lower_{x,y,z}` / `upper_{x,y,z}`, and `obstacle<i>_{x,y,z,vx,vy,vz,fx,fy,fz}` for obstacle `i`.
+
+The reference values hold **only for the step count of the ctest command**. To regenerate them, remove `reference:`
+and copy the block printed by the run.
 
 ## Continuous integration
 

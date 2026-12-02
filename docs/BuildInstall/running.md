@@ -5,7 +5,8 @@ icon: material/run
 # **Running your simulation**
 
 `exaMPM` takes one input deck (a `.msp` YAML file). It first loads the default configuration
-`data/config/main-config.msp`, then the deck, which overrides it key by key.
+`data/config/main-config.msp`, then the deck, which overrides it key by key. Several decks can be given: they are merged
+in order (`exaMPM mydeck.msp extra.msp`).
 
 ```bash linenums="1"
 ${EXAMPM_INSTALL_DIR}/bin/exaMPM mydeck.msp      # installed
@@ -48,6 +49,11 @@ Global values and slots of the graph are set with `--set-<block>-<key> value`:
 exaMPM sphere_impacting_structure.msp --set-global-simulation_end_iteration 199 \
                                       --set-global-mpm_vtk_period 100
 ```
+
+!!! note
+
+    `--x y` sets `configuration: { x: y }`, not a block. To switch a hook (e.g. `mpm_kinematics`), put it in an extra
+    deck: `exaMPM mydeck.msp extra.msp`.
 
 ## **Getting help**
 

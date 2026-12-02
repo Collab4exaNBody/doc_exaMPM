@@ -10,7 +10,7 @@ material points.
 
 ## `set_mp_grid`
 
-Fills a box with cubic material points of side `size`, at rest and stress free (mpmxdem: `set_MP_grid`).
+Fills a box with cubic material points of side `size`, stress free and at rest by default (mpmxdem: `set_MP_grid`).
 
 ```yaml
 - set_mp_grid: { group: 0, density: 2000., lower: [ 3.5 , 0.5 , 0.3 ], upper: [ 3.9 , 1.0 , 2.7 ], size: 0.02 }
@@ -22,6 +22,20 @@ Fills a box with cubic material points of side `size`, at rest and stress free (
 | `density` | mass density | required |
 | `lower`, `upper` | corners of the box | required |
 | `size` | side of the material points | required |
+| `shape` | `box` or `cylinder` | `box` |
+| `axis` | cylinder axis: `0` (x), `1` (y) or `2` (z) | `1` |
+| `velocity` | initial velocity | `[0, 0, 0]` |
+
+With `shape: cylinder`, only the material points whose centre is inside the cylinder inscribed in the box along `axis`
+are kept (radius: half the smaller side of the cross-section):
+
+```yaml
+- set_mp_grid: { group: 0, density: 8930., lower: [ 8.2e-3 , 1.0e-3 , 8.2e-3 ], upper: [ 15.800000001e-3 , 26.400000001e-3 , 15.800000001e-3 ],
+                 size: 0.2e-3, shape: cylinder, axis: 1, velocity: [ 0.0 , -190.0 , 0.0 ] }
+```
+
+The number of material points along each side is truncated, as in mpmxdem: the upper corner is slightly enlarged here
+so that rounding does not remove a layer.
 
 ## `blender_set_mp_grid`
 

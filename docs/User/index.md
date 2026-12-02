@@ -13,10 +13,10 @@ For a guided introduction, see the **Beginner Guide** tab.
 - [**Simulation Graph**](SimulationGraph/index.md) — the default configuration, its hooks and MPM blocks
 - [**Background Grid**](Grid/index.md) — MPM nodes on the exaNBody cells, shape functions
 - [**Material Points**](MaterialPoints/index.md) — fields, setup operators and Blender geometry files
-- [**Constitutive Models**](ConstitutiveModels/index.md) — Mohr-Coulomb and Hooke elasticity
+- [**Constitutive Models**](ConstitutiveModels/index.md) — Mohr-Coulomb, Hooke elasticity and finite strain von Mises
 - [**Obstacles & Contacts**](Obstacles/index.md) — rigid obstacles and the material point-obstacle contact law
 - [**Numerical Scheme**](NumericalScheme/index.md) — the modified Lagrangian time step, operator by operator
-- [**Outputs**](Outputs/index.md) — log, ParaView files, visualization
+- [**Outputs**](Outputs/index.md) — log, ParaView and XYZ files, visualization
 - [**Exhaustive Operator List**](Operators/index.md) — every exaMPM operator and its slots
 
 !!! note

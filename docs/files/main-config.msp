@@ -72,11 +72,16 @@ mpm_init:
 # --- mpmxdem ModifiedLagrangian::advanceOneStep, split into operators ---
 mpm_constitutive_model: nop
 
+# 4a) kinematics: update_volume = mpmxdem (V *= 1 + de_xx + de_yy, de = mp_delta_strain, which no model fills: V is constant);
+# update_deformation = finite strain (F <- (I + dt L) F, V = det(F) V0), needed by von_mises.
+mpm_kinematics: update_volume
+
+# mp_cells (update_mp_cells, run by mpm_init) is not refreshed here: MPs are never re-binned into cells during the
+# time loop. Run update_mp_cells again after any operator that moves MPs between cells.
 mpm_modified_lagrangian:
-  - update_mp_cells           #    cells holding MPs
   - obstacles_reset       # A) reset obstacle force / moment, acc = gravity
   - zero_particle_force       #    reset MP contact forces
-  - reset_nodes           #    discard previous grid
+  - reset_nodes           #    discard previous grid, list the nodes of this step (active_nodes)
   - obstacles_predict     # B) move the obstacles
   - update_mass           # 0) MP mass
   - p2g_mass              # 1) nodal mass
@@ -88,12 +93,17 @@ mpm_modified_lagrangian:
   - g2p_velocity          # 3a) MP velocity
   - p2g_momentum          # 3b) updated nodal momentum
   - mpm_constitutive_model    # 4) strain and stress
-  - update_volume         # 4a) volume and density
+  - mpm_kinematics        # 4a) volume and density (hook)
   - g2p_position          # 5) MP positions
 
 # --- mpmxdem MPMbox::run: outputs and proximity check before each step ---
 mpm_trigger_vtk:
   rebind: { freq: mpm_vtk_period , result: mpm_trigger_vtk }
+  body:
+    - nth_timestep: { first: true }
+
+mpm_trigger_xyz:
+  rebind: { freq: mpm_xyz_period , result: mpm_trigger_xyz }
   body:
     - nth_timestep: { first: true }
 
@@ -123,6 +133,20 @@ mpm_vtk_if:
   condition: mpm_trigger_vtk
   body: [ mpm_vtk_output ]
 
+# Extended XYZ trajectory (exaNBody write_xyz), one file per output, e.g. for OVITO (open mpm_xyz/mpm_*.xyz as a
+# file sequence). Off by default: set 'mpm_xyz_output: mpm_write_xyz' in a deck, period mpm_xyz_period.
+# Positions and values are in SI units (no unit system yet).
+mpm_write_xyz:
+  - timestep_file: "mpm_xyz/mpm_%09d.xyz"
+  - write_xyz:
+      fields: [ "id", "type", "velocity", "mp_mass", "mp_vol", "mp_stress", "mp_eps_p" ]   # add "mp_strain", ... if needed
+
+mpm_xyz_output: nop
+
+mpm_xyz_if:
+  condition: mpm_trigger_xyz
+  body: [ mpm_xyz_output ]
+
 mpm_prox_if:
   condition: mpm_trigger_prox
   body: [ check_proximity ]
@@ -142,9 +166,11 @@ mpm_log_if:
 
 mpm_begin_iteration:
   - mpm_trigger_vtk
+  - mpm_trigger_xyz
   - mpm_trigger_prox
   - mpm_trigger_log
   - mpm_vtk_if
+  - mpm_xyz_if
   - mpm_log_if
   - mpm_prox_if
 

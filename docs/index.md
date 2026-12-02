@@ -30,7 +30,7 @@ icon: lucide/mountain
     ---
 
     - Material Point Method, modified Lagrangian scheme
-    - Mohr-Coulomb and Hooke constitutive models
+    - Mohr-Coulomb, Hooke and finite strain von Mises constitutive models
     - Rigid obstacles: spheres, planes, cylinders, biplanar slopes
     - Geometry from Blender (coordinate files, STL)
     - OpenMP and GPU (CUDA) kernels from one source
@@ -51,7 +51,7 @@ icon: lucide/mountain
 
     - [Build & Install](BuildInstall/index.md) onika, exaNBody, mpmxdem and exaMPM
     - Write a first input deck with the [Beginner Guide](Beginner/index.md)
-    - Run the ported mpmxdem [Tutorials](Tutorials/index.md)
+    - Run the [Tutorials](Tutorials/index.md): ported mpmxdem examples and a Taylor bar impact
 
 -   :material-scale-balance:{ .lg .middle } __Open Source, GPL v3__
 

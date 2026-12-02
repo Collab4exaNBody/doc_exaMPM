@@ -17,6 +17,10 @@ Elastic-perfectly plastic Mohr-Coulomb model with a non-associated flow rule, po
     angle $\psi$ instead of $\varphi$. The correction is accumulated in `mp_plastic_stress`.
 3. The stress is rotated back from the principal axes.
 
+With `objective_rate: true`, the strain, the stress and `mp_plastic_stress` are first rotated by the spin
+$W = \tfrac{1}{2}(L - L^T)$ of the velocity gradient $L$ (Jaumann rate), for large rotations:
+$\sigma \leftarrow \sigma + \Delta t\,(W \sigma - \sigma W)$. The default (`false`) is mpmxdem's behaviour.
+
 The three return-mapping cases are those of mpmxdem (yield functions of Ceccato's thesis), reproduced bitwise.
 
 ## **YAML syntax**
@@ -29,6 +33,7 @@ mohr_coulomb:
   friction_angle: VALUE   # phi (rad)
   cohesion: VALUE         # c (Pa)
   dilatancy_angle: VALUE  # psi (rad)
+  objective_rate: VALUE   # true: Jaumann rotation first
 ```
 
 <div class="center-table" markdown>
@@ -41,6 +46,7 @@ mohr_coulomb:
 | `friction_angle` | rad | `0.5` |
 | `cohesion` | Pa | `0` |
 | `dilatancy_angle` | rad | `0.3` |
+| `objective_rate` | — | `false` |
 
 </div>
 

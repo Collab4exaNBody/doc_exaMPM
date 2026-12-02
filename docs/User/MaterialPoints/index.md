@@ -15,7 +15,7 @@ cube of material of side `size` and carries its mass, velocity, stress and histo
 
 The **group** of a material point (built-in field `type`, mpmxdem `groupNb`) selects:
 
-- its constitutive model (slot `group` of `mohr_coulomb`, `hooke_elasticity`);
+- its constitutive model (slot `group` of `mohr_coulomb`, `hooke_elasticity`, `von_mises`);
 - its contact laws with each obstacle group (`contact_laws`).
 
 Groups are integers from 0 to 255.

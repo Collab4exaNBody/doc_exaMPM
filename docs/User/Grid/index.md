@@ -24,7 +24,7 @@ $\mathbf{x}_I = (i h, j h, k h)$ when the domain starts at $-h/2$ (see [Domain](
 
 </div>
 
-All the nodal values are reset at each step (`reset_nodes`).
+The nodal values are reset at each step (`reset_nodes`, see [below](#active-nodes)).
 
 ## Shape functions
 
@@ -43,14 +43,26 @@ Nodes lighter than `tolmass` (slot of `parameters`, default `1e-6`) are ignored 
 ## Cells holding material points
 
 Most cells of an MPM grid hold no material point. `update_mp_cells` lists the cells that hold some (slot `mp_cells`)
-at the beginning of each step, and every per-material-point kernel loops over these cells only.
+once, in `mpm_init`, and every per-material-point kernel loops over these cells only.
 
 !!! info "Material points are not re-binned"
 
     Material points stay in the cell where they were created; their nodes are always found from their position.
-    This is why MPI is not supported yet.
+    This is why MPI is not supported yet, and why `mp_cells` is not refreshed during the time loop. Run
+    `update_mp_cells` again after any operator that moves material points between cells.
 
-!!! tip "Performance"
+## Active nodes
 
-    The per-node operators (`reset_nodes`, `grid_momentum_rate`) loop over all the nodes. On large, mostly empty
-    grids (e.g. config#A1: 2.2 million nodes for 8740 material points) they dominate the run time.
+Most nodes of a large grid are also far from any material point (config#A1: 2.2 million nodes for 8740 material
+points). At each step, `reset_nodes`
+
+1. sets to 0 the nodes written by the previous step (every node at the first call, or if the grid was resized);
+2. lists in the slot `active_nodes` the nodes of the shape function stencils of the material points: the only nodes
+   P2G writes during the step.
+
+`grid_momentum_rate` and `simulation_state` only loop over `active_nodes`.
+
+!!! warning
+
+    Only the nodes of `active_nodes` are zeroed at the next step: no operator may write nodal values elsewhere, and
+    material points must not move between `reset_nodes` and the last P2G operator.

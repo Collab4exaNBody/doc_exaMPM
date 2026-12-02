@@ -37,7 +37,7 @@ icon: material/feature-search
 
     ---
 
-    Cubic material points created in boxes, in Blender objects (prisms) or in closed STL meshes; moved, rotated,
+    Cubic material points created in boxes or cylinders (with an initial velocity), in Blender objects (prisms) or in closed STL meshes; moved, rotated,
     regrouped, and initialized with a geostatic K0 stress.
 
     [:octicons-arrow-right-24: Material Points](../User/MaterialPoints/index.md)
@@ -48,6 +48,7 @@ icon: material/feature-search
 
     - Mohr-Coulomb elasto-plasticity with return mapping in the principal stress space
     - Linear (Hooke) elasticity
+    - Finite strain von Mises (J2) plasticity with linear hardening
     - One model per material point group
 
     [:octicons-arrow-right-24: Constitutive Models](../User/ConstitutiveModels/index.md)
@@ -65,7 +66,7 @@ icon: material/feature-search
 
     ---
 
-    ParaView files of the material points and obstacle surfaces, a log line with global quantities and
+    ParaView files of the material points and obstacle surfaces, XYZ trajectories for OVITO, a log line with global quantities and
     throughput, obstacle trajectories, and mpmxdem-compatible position files.
 
     [:octicons-arrow-right-24: Outputs](../User/Outputs/index.md)
@@ -74,7 +75,7 @@ icon: material/feature-search
 
     ---
 
-    Each ported example is compared to mpmxdem: same material point count and positions within the output
+    Each example ported from mpmxdem is compared to it: same material point count and positions within the output
     precision of mpmxdem.
 
     [:octicons-arrow-right-24: Tutorials](../Tutorials/index.md)

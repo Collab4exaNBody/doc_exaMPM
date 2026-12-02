@@ -10,9 +10,14 @@ The output files are made for [ParaView](https://www.paraview.org/) (`sudo apt i
 
 1. *File > Open* `mpm_paraview/mpm_..pvtp` (the time series is grouped) and `mpm_paraview/obstacles_..vtk`;
 2. color the material points by `type`, `mp_mass`, `mp_vol`, or a component of `mp_stress` / `mp_strain` (the
-   only fields written);
+   fields written by default);
 3. to see the material points as cubes, apply a *Glyph* filter (*Box*, scale `mp_vol`^(1/3)) or render the
    points as *Point Gaussian*.
+
+## OVITO
+
+Set `mpm_xyz_output: mpm_write_xyz` (see [XYZ files](index.md#xyz-files-ovito)) and open `mpm_xyz/mpm_*.xyz` as a file
+sequence in [OVITO](https://www.ovito.org/). The equivalent plastic strain `mp_eps_p` is written by default.
 
 ## Example images
 
@@ -26,8 +31,8 @@ pvbatch scripts/render_example.py <run dir> <step> <out.png> <MP radius> <color>
 - `<run dir>` holds the `mpm_paraview/` folder of a run, `<step>` is a step with an output (a multiple of
   `mpm_vtk_period`). The script stops with the list of available steps when the file does not exist.
 - `<MP radius>`: half the `size` of the material points of the deck.
-- `<color>`: `pressure` (mean stress $-\operatorname{tr}\sigma/3$, scale clipped at the 98th percentile), `height` (y)
-  or `type` (group 0 beige, group 1 red).
+- `<color>`: `pressure` (mean stress $-\operatorname{tr}\sigma/3$, scale clipped at the 98th percentile), `height` (y),
+  `type` (group 0 beige, group 1 red) or `eps_p` (`mp_eps_p`, clipped as `pressure`; the field must be written).
 - The camera looks at the material points (bounds enlarged by `pad` metres), turned by `azimuth` and `elevation`
   degrees; obstacles are drawn semi-transparent.
 
@@ -49,8 +54,25 @@ pvbatch ${DOC_EXAMPM_DIR}/scripts/render_example.py . 27000 piles_one.png 0.07 h
 | `sphere_on_slope` | 30000 | 27000 | 0.07 | `height` | 35 25 1.0 0.3 |
 | `slope_two_layers` | 30000 | 27000 | 0.07 | `type` | 35 25 1.0 0.3 |
 | `piles_one` | 30000 | 27000 | 0.07 | `height` | 35 25 1.0 0.3 |
+| `taylor_bar` | 7000 (full) | 7000 | 0.00012 | `eps_p` | 30 15 1.0 0.001 |
 
 </div>
+
+For `taylor_bar`, pass an extra deck that writes the ParaView files with `mp_eps_p`, also at the end of the run:
+
+```yaml
+mpm_vtk_output: mpm_write_paraview
+mpm_write_paraview:
+  - timestep_file: "mpm_paraview/mpm_%09d"
+  - write_paraview:
+      binary_mode: true
+      write_ghost: false
+      write_box: true
+      fields: [ "id", "type", "vx", "vy", "vz", "mp_stress", "mp_eps_p" ]
+  - paraview_obstacles: { obstacles_vtk_format: "mpm_paraview/obstacles_%09d.vtk" }
++simulation_epilog:
+  - mpm_write_paraview
+```
 
 The images are stored as 1200 × 750 PNG in `example/<name>/<name>.png` (exaMPM) and `docs/images/examples/`
 (this site).

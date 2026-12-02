@@ -4,7 +4,7 @@ icon: material/baby-carriage
 
 # Tutorials
 
-The tutorials are the ports of the 3D examples of mpmxdem (`mpm/3D/Examples/*.sim`). Short versions of all of them
+The tutorials are the ports of the 3D examples of mpmxdem (`mpm/3D/Examples/*.sim`), plus a Taylor bar impact. Short versions of all of them
 run in `ctest`.
 
 ## Running an example
@@ -18,8 +18,11 @@ example/
 ├── config_a1/                    config_a1.msp
 ├── sphere_on_slope/              sphere_on_slope.msp  coordMP.txt  coordPlanes0..4.txt  coordSpheres.txt
 ├── slope_two_layers/             slope_two_layers.msp coordMP.txt  modifyMP.txt  coordPlanes0..4.txt
-└── piles_one/                    piles_one.msp        slope.stl    coordPlanes0..4.txt
+├── piles_one/                    piles_one.msp        slope.stl    coordPlanes0..4.txt
+└── taylor_bar/                   taylor_bar.msp       taylor_bar_analysis.py
 ```
+
+The folders also hold the `<name>_check.msp` decks of the [regression checks](../Developer/tests.md#regression-checks).
 
 The build copies every folder to `<build>/example/<name>/` (again whenever a file changes) and adds a link
 `<build>/example/exaMPM` to the exaMPM wrapper, so that every example runs the same way, in its own folder:
@@ -44,6 +47,7 @@ The decks read their input files from the run directory and write their outputs 
 | [Sphere on a slope](sphere_on_slope.md) | `sphereOnSlope.sim` | Blender slope, Plane2 box, Sphere2 |
 | [Slope with two layers](slope_two_layers.md) | `slopeTwoLayers.sim` | `blender_modify_mp`, Hooke + Mohr-Coulomb |
 | [Pile in a slope](piles_one.md) | `piles_one.sim` | STL slope, Cylinder, `obstacles_delete_inside` |
+| [Taylor bar impact](taylor_bar.md) | — | `von_mises`, `update_deformation`, cylinder of MPs, XYZ output |
 
 </div>
 
@@ -78,6 +82,12 @@ The decks read their input files from the run directory and write their outputs 
     ---
 
     ![piles_one](../images/examples/piles_one.png)
+
+-   [__Taylor bar impact__](taylor_bar.md)
+
+    ---
+
+    ![taylor_bar](../images/examples/taylor_bar.png)
 
 </div>
 

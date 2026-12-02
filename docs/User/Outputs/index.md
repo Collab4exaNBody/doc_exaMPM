@@ -4,7 +4,7 @@ icon: material/content-save-outline
 
 # Outputs
 
-All the outputs are written by `mpm_begin_iteration`, before the step, at the first step and then periodically.
+The periodic outputs are written by `mpm_begin_iteration`, before the step, at the first step and then periodically.
 
 ## Log line
 
@@ -70,6 +70,29 @@ mpm_write_paraview:
 
 To write other fields, override the block, e.g. add `"mp_density"` or `"fx"` to `fields`.
 
+## XYZ files (OVITO)
+
+Off by default. The hook `mpm_xyz_output` (every `mpm_xyz_period` steps) writes extended XYZ files
+`mpm_xyz/mpm_<step>.xyz` with exaNBody's `write_xyz`:
+
+```yaml
+mpm_xyz_output: mpm_write_xyz
+global:
+  mpm_xyz_period: 1000
+```
+
+The default block, to override for other fields (e.g. `"mp_strain"`):
+
+```yaml linenums="1"
+mpm_write_xyz:
+  - timestep_file: "mpm_xyz/mpm_%09d.xyz"
+  - write_xyz:
+      fields: [ "id", "type", "velocity", "mp_mass", "mp_vol", "mp_stress", "mp_eps_p" ]
+```
+
+Values are in SI units. The outputs are written before the steps: run `mpm_xyz_output` in `simulation_epilog` to also
+get the final state (as in [taylor_bar](../../Tutorials/taylor_bar.md)).
+
 ## mpmxdem position files
 
 `save_mp_pos` writes `<directory>/mpPos<n>.txt` (default `mpm_mppos/`), one line `x y z` per material point sorted
@@ -78,3 +101,8 @@ by id, with `n = timestep / mpm_vtk_period`, like mpmxdem's `save_MPpos`. Useful
 ```yaml
 mpm_vtk_output: [ mpm_write_paraview, save_mp_pos ]
 ```
+
+## Regression checks
+
+`check_simulation_state` compares the reductions of `simulation_state`, the bounding box of the material points and the
+obstacle states with reference values, and aborts if one differs. See [Tests](../../Developer/tests.md#regression-checks).
