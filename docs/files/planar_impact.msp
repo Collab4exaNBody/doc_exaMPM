@@ -1,59 +1,59 @@
-# Planar (plate) impact: a copper flyer hits a copper target at 200 m/s, symmetric impact along x, uniaxial strain.
-# Solved in the centre-of-mass frame (flyer +100 m/s, target -100 m/s): the shocked material is at rest on the grid.
-# In the frame of the target it would cross the cells while stressed, and the cell-crossing error of the linear shape
-# functions would make the stress and the plastic strain noisy (plastic strain up to 3 times too high).
-# Base deck: elasto-plastic (von_mises, yield stress 400 MPa as in taylor_bar) with artificial viscosity.
+# Planar shock: a copper sample (6 mm) hits a rigid frictionless plane at 200 m/s with its left face (reverse
+# ballistic; same shock as the impact of a copper flyer at 400 m/s); its right face is free. Uniaxial strain, shock along x.
+# The plane is fixed and the sample arrives at -200 m/s: the shocked material is at rest on the grid. With a moving plane
+# and a sample at rest (direct impact) it would cross the cells while stressed, and the cell-crossing error of
+# the linear shape functions would make the stress and the plastic strain noisy (plastic strain up to 3 times too
+# high, measured at 100 m/s).
+# Base deck: finite strain J2 plasticity (von_mises, yield stress 400 MPa as in taylor_bar) with artificial viscosity.
 # Variants, given as a second deck: planar_impact_<elastic|perzyna|norton_bingham|johnson_cook>.msp. Run each one in its
 # own folder (the outputs have the same names), e.g. in the build tree:
 #   mkdir -p elastic && cd elastic && ../../exaMPM ../planar_impact.msp ../planar_impact_elastic.msp
 # then 'python3 planar_impact_analysis.py' superimposes the velocity profiles.
 # Expected (linear elasticity, no EOS): c_p = 4586 m/s, bulk c_b = 3815 m/s, Hugoniot elastic limit Y (K/2G + 2/3) =
-# 0.87 GPa at a velocity jump of 21 m/s, plateau at 100 m/s (half the impact velocity, by symmetry), in the
-# frame of the target.
-# SI units. 3000 steps of 0.4 ns = 1.2 us: the waves have not reached the free ends (6 mm at 4.6 km/s = 1.3 us).
+# 0.87 GPa at a velocity jump of 21 m/s, plateau at 200 m/s, about twice the plateau at the free face after the arrival
+# of the shock (velocities in the frame of the sample at rest).
+# SI units. 8000 steps of 0.2 ns = 1.6 us: the elastic wave reaches the free face at 1.3 us.
 
 configuration:
   nogpu: true
 
 global:
-  dt: 4.0e-10                        # ~0.09 h / c_p (h / c_p = 20 um / 4.6 km/s = 4.4 ns)
-  simulation_end_iteration: 2999     # 1.2 us
+  dt: 2.0e-10                        # 0.05 h / c_p (h / c_p = 4.4 ns); 4e-10 is unstable at the free face after the release
+  simulation_end_iteration: 7999     # 1.6 us
   mpm_vtk_period: 1000
-  mpm_prox_period: 1000000           # no obstacle
-  mpm_log_period: 500
-  mpm_xyz_period: 500
+  mpm_prox_period: 100
+  mpm_log_period: 1000
+  mpm_xyz_period: 1000
 
 input_data:
   - parameters:
       gravity: [ 0.0 , 0.0 , 0.0 ]
-      tolmass: 1.0e-13               # an MP weighs 8.9e-12 kg
-  # MPM grid: 620 x 4 x 4 elements of 20 um, domain shifted by -h/2. The plates fill the elements 10..609 along x
+      tolmass: 1.0e-14               # an MP weighs 8.9e-12 kg. 1e-13 makes the free face noisy (stress +- 400 MPa)
+  # MPM grid: 320 x 4 x 4 elements of 20 um, domain shifted by -h/2. The sample fills the elements 10..309 along x
   # and 1..2 along y and z.
   - domain:
       cell_size: 20.0e-6
-      grid_dims: [ 621 , 5 , 5 ]
-      bounds: [ [ -10.0e-6 , -10.0e-6 , -10.0e-6 ] , [ 12.41e-3 , 90.0e-6 , 90.0e-6 ] ]
+      grid_dims: [ 321 , 5 , 5 ]
+      bounds: [ [ -10.0e-6 , -10.0e-6 , -10.0e-6 ] , [ 6.41e-3 , 90.0e-6 , 90.0e-6 ] ]
       periodic: [ false , false , false ]
       expandable: false
   - grid_flavor_mpm
   - init_rcb_grid
   # MPs of 10 um (2 x 2 x 2 per element). The upper corners are 1e-9 m further: the MP count is truncated.
-  - set_mp_grid:                     # flyer, 100 m/s
+  - set_mp_grid:
       group: 0
       density: 8930.
       lower: [ 0.2e-3 , 20.0e-6 , 20.0e-6 ]
       upper: [ 6.200001e-3 , 60.001e-6 , 60.001e-6 ]
       size: 10.0e-6
-      velocity: [ 100.0 , 0.0 , 0.0 ]
-  - set_mp_grid:                     # target (the shared grid handles its contact with the flyer)
-      group: 1
-      density: 8930.
-      lower: [ 6.2e-3 , 20.0e-6 , 20.0e-6 ]
-      upper: [ 12.200001e-3 , 60.001e-6 , 60.001e-6 ]
-      size: 10.0e-6
-      velocity: [ -100.0 , 0.0 , 0.0 ]
-  - obstacles: { obstacles: [] }
-  - contact_laws: { set: [] }
+      velocity: [ -200.0 , 0.0 , 0.0 ]
+  # rigid plane x = 0.2 mm, normal +x, on the left face of the sample
+  - obstacles:
+      obstacles:
+        - "Plane 1 0.2e-3 0.0 0.0 0.2e-3 0.0 80.0e-6 0.2e-3 80.0e-6 80.0e-6 0.2e-3 80.0e-6 0.0"
+  # stiff (kn ~ 10 E x MP size), elastic (en2 = 1) and frictionless
+  - contact_laws:
+      set: [ "mu 0 1 0.0", "kn 0 1 1.17e7", "en2 0 1 1.0", "kt 0 1 0.0" ]
 
 init_epilog: mpm_init
 compute_loop: mpm_compute_loop
