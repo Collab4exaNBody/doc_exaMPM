@@ -49,6 +49,7 @@ icon: material/feature-search
     - Mohr-Coulomb elasto-plasticity with return mapping in the principal stress space
     - Linear (Hooke) elasticity
     - Finite strain von Mises (J2) plasticity with linear hardening
+    - Viscoplasticity: linear Perzyna, Norton-Bingham, Johnson-Cook
     - One model per material point group
 
     [:octicons-arrow-right-24: Constitutive Models](../User/ConstitutiveModels/index.md)

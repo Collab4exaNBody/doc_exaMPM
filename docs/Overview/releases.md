@@ -35,6 +35,8 @@ The continuous integration of exaMPM builds onika and exaNBody from their `main`
     - GPU port of every per-MP and per-node kernel.
     - Finite strain: deformation gradient `mp_F` (`update_deformation`, hook `mpm_kinematics`) and J2 plasticity
       `von_mises`; Jaumann rotation in `mohr_coulomb` (`objective_rate`).
+    - Viscoplastic models `perzyna`, `norton_bingham`, `johnson_cook`; `artificial_viscosity` for shocks; `slip_walls`
+      (grid boundary conditions). New example `planar_impact`.
     - `set_mp_grid`: `shape: cylinder` and initial `velocity`.
     - New example `taylor_bar` (copper Taylor impact) with its analysis script.
     - Extended XYZ output for OVITO (`mpm_xyz_output: mpm_write_xyz`).

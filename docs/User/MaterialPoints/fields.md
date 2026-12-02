@@ -24,8 +24,10 @@ All the material points share one field set, `MPMFieldSet` (declared in `include
 | `mp_delta_strain` | `Mat3d` | strain increment of the step, used for the volume update | `deltaStrain` |
 | `mp_prev_pos` | `Vec3d` | position at the previous step (friction) | `prev_pos` |
 | `mp_F` | `Mat3d` | deformation gradient, identity at creation (`update_deformation`) | — |
-| `mp_be` | `Mat3d` | elastic left Cauchy-Green tensor, identity at creation (`von_mises`) | — |
-| `mp_eps_p` | `double` | equivalent plastic strain (`von_mises`) | — |
+| `mp_be` | `Mat3d` | elastic left Cauchy-Green tensor, identity at creation (`von_mises` and viscoplastic models) | — |
+| `mp_eps_p` | `double` | equivalent plastic strain (`von_mises` and viscoplastic models) | — |
+| `mp_temp_rise` | `double` | temperature rise by plastic heating (`johnson_cook`) | — |
+| `mp_visc_p` | `double` | artificial viscous pressure (`artificial_viscosity`) | — |
 | `mp_contact_dn`, `_fn`, `_ft1`, `_ft2` | `Mat3d` | contact history with each obstacle | `Neighbor::dn, fn, ft` |
 
 </div>

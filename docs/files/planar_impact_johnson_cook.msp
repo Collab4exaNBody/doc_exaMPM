@@ -1,0 +1,4 @@
+# Johnson-Cook variant of planar_impact.msp (OFHC copper constants of Johnson & Cook, 1983)
+mpm_constitutive_model:
+  - johnson_cook: { young: 117.0e9, poisson: 0.35, A: 90.0e6, B: 292.0e6, n: 0.31, C: 0.025, rate0: 1.0,
+                    m: 1.09, reference_temperature: 293., initial_temperature: 293., melting_temperature: 1356., specific_heat: 383. }

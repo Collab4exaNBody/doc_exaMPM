@@ -33,10 +33,12 @@ simulations at the material points to build a numerically homogenized constituti
 
 ## Finite strain plasticity
 
-The `von_mises` model and the Taylor bar analysis follow:
+The finite strain models and the Taylor bar analysis follow:
 
 - J. C. Simo. *Algorithms for static and dynamic multiplicative plasticity that preserve the classical return mapping
   schemes of the infinitesimal theory.* Computer Methods in Applied Mechanics and Engineering 99, 61–112, 1992.
+- G. R. Johnson, W. H. Cook. *A constitutive model and data for metals subjected to large strains, high strain rates and
+  high temperatures.* Proceedings of the 7th International Symposium on Ballistics, 541–547, 1983.
 - E. A. de Souza Neto, D. Perić, D. R. J. Owen. *Computational Methods for Plasticity: Theory and Applications.* Wiley,
   2008.
 - G. I. Taylor. *The use of flat-ended projectiles for determining dynamic yield stress. I. Theoretical

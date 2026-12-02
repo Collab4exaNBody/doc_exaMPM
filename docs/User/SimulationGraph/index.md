@@ -40,7 +40,9 @@ flowchart TD
   begin --> prox[mpm_prox_if: check_proximity]
   log --> extra[mpm_log_extra]
   ml --> cm[mpm_constitutive_model]
+  ml --> av[mpm_artificial_viscosity]
   ml --> kin[mpm_kinematics]
+  ml --> bc[mpm_grid_bc]
 ```
 
 <div class="center-table" markdown>
@@ -53,6 +55,8 @@ flowchart TD
 | `mpm_modified_lagrangian` | one MPM time step ([details](../NumericalScheme/index.md)) | change the scheme |
 | `mpm_constitutive_model` | `nop` | **required**: the constitutive model(s) |
 | `mpm_kinematics` | `update_volume` | `update_deformation` (finite strain, needed by `von_mises`) |
+| `mpm_artificial_viscosity` | `nop` | `artificial_viscosity` (shocks) |
+| `mpm_grid_bc` | `nop` | `slip_walls` |
 | `mpm_vtk_output` | `mpm_write_paraview` | add `save_mp_pos`, change the output |
 | `mpm_write_paraview` | ParaView files of the MPs and obstacles | change the fields written |
 | `mpm_xyz_output` | `nop` | `mpm_write_xyz`: XYZ files for OVITO |

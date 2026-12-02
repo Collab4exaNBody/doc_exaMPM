@@ -73,8 +73,15 @@ mpm_init:
 mpm_constitutive_model: nop
 
 # 4a) kinematics: update_volume = mpmxdem (V *= 1 + de_xx + de_yy, de = mp_delta_strain, which no model fills: V is constant);
-# update_deformation = finite strain (F <- (I + dt L) F, V = det(F) V0), needed by von_mises.
+# update_deformation = finite strain (F <- (I + dt L) F, V = det(F) V0), needed by the finite strain
+# models (von_mises, perzyna, norton_bingham, johnson_cook).
 mpm_kinematics: update_volume
+
+# Artificial viscosity (shock capturing), e.g. artificial_viscosity: { sound_speed: 4600. }
+mpm_artificial_viscosity: nop
+
+# Grid boundary conditions, e.g. slip_walls. Run after each update of the nodal momentum.
+mpm_grid_bc: nop
 
 # mp_cells (update_mp_cells, run by mpm_init) is not refreshed here: MPs are never re-binned into cells during the
 # time loop. Run update_mp_cells again after any operator that moves MPs between cells.
@@ -90,9 +97,12 @@ mpm_modified_lagrangian:
   - obstacles_correct     # C) obstacle velocity from contact forces
   - p2g_contact_forces    #    contact forces to the nodes
   - grid_momentum_rate    # 3) qdot = fb + f, q += qdot dt
+  - mpm_grid_bc           #    grid boundary conditions (hook)
   - g2p_velocity          # 3a) MP velocity
   - p2g_momentum          # 3b) updated nodal momentum
+  - mpm_grid_bc           #    grid boundary conditions (hook)
   - mpm_constitutive_model    # 4) strain and stress
+  - mpm_artificial_viscosity  #    artificial viscous pressure (hook)
   - mpm_kinematics        # 4a) volume and density (hook)
   - g2p_position          # 5) MP positions
 

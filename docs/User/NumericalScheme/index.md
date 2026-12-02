@@ -17,14 +17,17 @@ operators. Notations: $p$ material points, $I$ nodes, $N_I = N_I(\mathbf{x}_p)$.
 | B | `obstacles_predict` | obstacle motion: position and first half velocity update (free), $\mathbf{x} \mathrel{+}= \mathbf{v}\Delta t$ (imposed velocity) |
 | 0 | `update_mass` | $m_p = \rho_p V_p$ |
 | 1 | `p2g_mass` | $m_I = \sum_p N_I\, m_p$ (aborts if a material point is outside the grid) |
-| 2 | `p2g_internal_forces` | $\mathbf{f}_I = \sum_p \left(-V_p\,\sigma_p \nabla N_I + m_p\,\mathbf{g}\,N_I\right)$ |
+| 2 | `p2g_internal_forces` | $\mathbf{f}_I = \sum_p \left(-V_p\,(\sigma_p - q_p I) \nabla N_I + m_p\,\mathbf{g}\,N_I\right)$, $q_p$: [artificial viscosity](#artificial-viscosity), 0 by default |
 | 2b | `contact_forces` | material point-obstacle contact forces ([contact law](../Obstacles/contact_law.md)) |
 | C | `obstacles_correct` | second half velocity update of the free obstacles |
 | | `p2g_contact_forces` | $\mathbf{f}^b_I = \sum_p N_I\,\mathbf{f}_p$ |
 | 3 | `grid_momentum_rate` | $\dot{\mathbf{q}}_I = \mathbf{f}^b_I + \mathbf{f}_I$, $\mathbf{q}_I \mathrel{+}= \dot{\mathbf{q}}_I\,\Delta t$ |
+| | `mpm_grid_bc` | [grid boundary conditions](#grid-boundary-conditions), `nop` by default |
 | 3a | `g2p_velocity` | $\mathbf{v}_p \mathrel{+}= \Delta t \sum_I N_I\, \dot{\mathbf{q}}_I / m_I$ |
 | 3b | `p2g_momentum` | $\mathbf{q}_I = \sum_p N_I\, m_p \mathbf{v}_p$ (nodal momentum recomputed from the updated velocities) |
+| | `mpm_grid_bc` | same as above |
 | 4 | `mpm_constitutive_model` | strain increment and stress ([constitutive models](../ConstitutiveModels/index.md)) |
+| | `mpm_artificial_viscosity` | [artificial viscosity](#artificial-viscosity), `nop` by default |
 | 4a | `mpm_kinematics` | volume and density ([kinematics](#kinematics)) |
 | 5 | `g2p_position` | $\mathbf{x}_p^{prev} = \mathbf{x}_p$, $\mathbf{x}_p \mathrel{+}= \Delta t \sum_I N_I\, \mathbf{q}_I / m_I$ |
 
@@ -51,6 +54,33 @@ The hook `mpm_kinematics` selects the volume update, for all the material points
 
 ```yaml
 mpm_kinematics: update_deformation
+```
+
+## Artificial viscosity
+
+For shocks, the hook `mpm_artificial_viscosity` adds a viscous pressure in compression
+($d = -\operatorname{tr} L_p > 0$), with $h$ the cell size and $c$ the P-wave speed:
+
+$$
+q_p = \rho_p\, h\, d\, (c_2\, h\, d + c_1\, c) .
+$$
+
+```yaml
+mpm_artificial_viscosity:
+  - artificial_viscosity: { sound_speed: 4586. , linear: 0.2 , quadratic: 1.5 }   # defaults: linear 0.06, quadratic 1.5
+```
+
+`q_p` (`mp_visc_p`) is used by `p2g_internal_forces` at the next step and is not part of `mp_stress`.
+
+## Grid boundary conditions
+
+The hook `mpm_grid_bc` runs after each update of the nodal momentum. `slip_walls` sets the normal momentum (and its
+rate) to 0 on the nodes on or beyond walls normal to the axes: frictionless rigid walls, or symmetry planes. Place the
+walls on node planes; the walls that are not given are at infinity.
+
+```yaml
+mpm_grid_bc:
+  - slip_walls: { lower: [ -1.0 , 20.0e-6 , 20.0e-6 ], upper: [ 1.0 , 60.0e-6 , 60.0e-6 ] }
 ```
 
 !!! info "Reproduced mpmxdem quirks"

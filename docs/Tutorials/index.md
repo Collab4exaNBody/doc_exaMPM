@@ -4,7 +4,7 @@ icon: material/baby-carriage
 
 # Tutorials
 
-The tutorials are the ports of the 3D examples of mpmxdem (`mpm/3D/Examples/*.sim`), plus a Taylor bar impact. Short versions of all of them
+The tutorials are the ports of the 3D examples of mpmxdem (`mpm/3D/Examples/*.sim`), plus a Taylor bar impact and a planar impact. Short versions of all of them
 run in `ctest`.
 
 ## Running an example
@@ -19,7 +19,8 @@ example/
 ├── sphere_on_slope/              sphere_on_slope.msp  coordMP.txt  coordPlanes0..4.txt  coordSpheres.txt
 ├── slope_two_layers/             slope_two_layers.msp coordMP.txt  modifyMP.txt  coordPlanes0..4.txt
 ├── piles_one/                    piles_one.msp        slope.stl    coordPlanes0..4.txt
-└── taylor_bar/                   taylor_bar.msp       taylor_bar_analysis.py
+├── taylor_bar/                   taylor_bar.msp       taylor_bar_analysis.py
+└── planar_impact/                planar_impact.msp    planar_impact_<model>.msp  planar_impact_analysis.py
 ```
 
 The folders also hold the `<name>_check.msp` decks of the [regression checks](../Developer/tests.md#regression-checks).
@@ -48,6 +49,7 @@ The decks read their input files from the run directory and write their outputs 
 | [Slope with two layers](slope_two_layers.md) | `slopeTwoLayers.sim` | `blender_modify_mp`, Hooke + Mohr-Coulomb |
 | [Pile in a slope](piles_one.md) | `piles_one.sim` | STL slope, Cylinder, `obstacles_delete_inside` |
 | [Taylor bar impact](taylor_bar.md) | — | `von_mises`, `update_deformation`, cylinder of MPs, XYZ output |
+| [Planar impact](planar_impact.md) | — | shock, viscoplastic models, artificial viscosity, `slip_walls` |
 
 </div>
 
@@ -88,6 +90,12 @@ The decks read their input files from the run directory and write their outputs 
     ---
 
     ![taylor_bar](../images/examples/taylor_bar.png)
+
+-   [__Planar impact__](planar_impact.md)
+
+    ---
+
+    ![planar_impact](../images/examples/planar_impact.png)
 
 </div>
 

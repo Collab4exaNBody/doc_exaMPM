@@ -174,6 +174,31 @@ mpmxdem step 4 with the HookeElasticity model: strain increment from q_I/m_I, th
 | `young` | in | `double` | `required` | Young modulus |
 | `poisson` | in | `double` | `required` | Poisson ratio |
 
+### `johnson_cook`
+
+Johnson-Cook viscoplasticity with adiabatic plastic heating, see [Johnson-Cook](../ConstitutiveModels/johnson_cook.md).
+
+| Slot | Flow | Type | Default | Description |
+| :--- | :---: | :--- | :--- | :--- |
+| `mp_cells` | in | `CellList` | `required` | cells holding MPs |
+| `grid_cell_values` | in | `GridCellValues` | `required` | MPM nodes |
+| `dt` | in | `double` | `required` | time step |
+| `tolmass` | in | `double` | `required` | lighter nodes are ignored |
+| `group` | in | `long` | `-1` | MP group using this model, -1 for all |
+| `young` | in | `double` | `required` | Young modulus |
+| `poisson` | in | `double` | `required` | Poisson ratio |
+| `A` | in | `double` | `required` | yield stress at the reference rate and temperature |
+| `B` | in | `double` | `0.0` | hardening modulus |
+| `n` | in | `double` | `1.0` | hardening exponent |
+| `C` | in | `double` | `0.0` | strain rate coefficient |
+| `rate0` | in | `double` | `1.0` | reference strain rate (no rate effect below) |
+| `m` | in | `double` | `1.0` | thermal softening exponent |
+| `reference_temperature` | in | `double` | `293` | no thermal softening below (K) |
+| `melting_temperature` | in | `double` | `1e300` | melting temperature (K); default: no softening |
+| `initial_temperature` | in | `double` | `293` | initial temperature (K) |
+| `specific_heat` | in | `double` | `0.0` | specific heat (J/kg/K), 0: no plastic heating |
+| `taylor_quinney` | in | `double` | `0.9` | fraction of the plastic work converted to heat |
+
 ### `mohr_coulomb`
 
 mpmxdem step 4 with the MohrCoulomb model: strain increment from q_I/m_I, elastic predictor and return mapping in the principal stress space. objective_rate: true first rotates strain, stress and plastic stress by the spin W = skew(L) (Jaumann rate).
@@ -192,6 +217,42 @@ mpmxdem step 4 with the MohrCoulomb model: strain increment from q_I/m_I, elasti
 | `dilatancy_angle` | in | `double` | `0.3` | dilatancy angle (rad) |
 | `objective_rate` | in | `bool` | `false` | rotate strain and stress with the spin first (Jaumann rate, large rotations); false = mpmxdem |
 
+### `norton_bingham`
+
+Norton-Bingham viscoplasticity, see [Norton-Bingham](../ConstitutiveModels/norton_bingham.md).
+
+| Slot | Flow | Type | Default | Description |
+| :--- | :---: | :--- | :--- | :--- |
+| `mp_cells` | in | `CellList` | `required` | cells holding MPs |
+| `grid_cell_values` | in | `GridCellValues` | `required` | MPM nodes |
+| `dt` | in | `double` | `required` | time step |
+| `tolmass` | in | `double` | `required` | lighter nodes are ignored |
+| `group` | in | `long` | `-1` | MP group using this model, -1 for all |
+| `young` | in | `double` | `required` | Young modulus |
+| `poisson` | in | `double` | `required` | Poisson ratio |
+| `yield_stress` | in | `double` | `required` | initial yield stress |
+| `hardening` | in | `double` | `0.0` | linear isotropic hardening modulus H |
+| `drag` | in | `double` | `required` | drag stress D: rate = rate0 (<q - sigma_y> / D)^n |
+| `exponent` | in | `double` | `1.0` | Norton exponent n (1: Bingham, linear) |
+| `rate0` | in | `double` | `1.0` | reference strain rate |
+
+### `perzyna`
+
+Linear Perzyna viscoplasticity, see [Linear Perzyna](../ConstitutiveModels/perzyna.md).
+
+| Slot | Flow | Type | Default | Description |
+| :--- | :---: | :--- | :--- | :--- |
+| `mp_cells` | in | `CellList` | `required` | cells holding MPs |
+| `grid_cell_values` | in | `GridCellValues` | `required` | MPM nodes |
+| `dt` | in | `double` | `required` | time step |
+| `tolmass` | in | `double` | `required` | lighter nodes are ignored |
+| `group` | in | `long` | `-1` | MP group using this model, -1 for all |
+| `young` | in | `double` | `required` | Young modulus |
+| `poisson` | in | `double` | `required` | Poisson ratio |
+| `yield_stress` | in | `double` | `required` | initial yield stress |
+| `hardening` | in | `double` | `0.0` | linear isotropic hardening modulus H |
+| `viscosity` | in | `double` | `required` | viscosity eta: rate = <q - sigma_y> / eta (0: von_mises) |
+
 ### `von_mises`
 
 Finite strain J2 plasticity: Hencky (logarithmic) elasticity, von Mises yield with linear isotropic hardening, exponential map return (Simo 1992). Outputs the Cauchy stress (mp_stress) and the elastic logarithmic strain (mp_strain). Use with mpm_kinematics: update_deformation. Aborts if an MP is inverted.
@@ -209,6 +270,21 @@ Finite strain J2 plasticity: Hencky (logarithmic) elasticity, von Mises yield wi
 | `hardening` | in | `double` | `0.0` | linear isotropic hardening modulus H (yield stress + H eps_p); from a tangent modulus Et of the uniaxial curve, H = E Et / (E - Et) |
 
 ## exaMPMNumericalScheme
+
+### `artificial_viscosity`
+
+Artificial viscosity for shocks: viscous pressure rho h d (c2 h d + c1 c) in compression (d = -div v > 0), 0 in expansion, stored in mp_visc_p and added to the pressure by p2g_internal_forces of the next step.
+
+| Slot | Flow | Type | Default | Description |
+| :--- | :---: | :--- | :--- | :--- |
+| `mp_cells` | in | `CellList` | `required` | cells holding MPs |
+| `grid_cell_values` | in | `GridCellValues` | `required` | MPM nodes |
+| `dt` | in | `double` | `required` | time step |
+| `tolmass` | in | `double` | `required` | lighter nodes are ignored |
+| `group` | in | `long` | `-1` | MP group, -1 for all |
+| `sound_speed` | in | `double` | `required` | P-wave speed of the material |
+| `linear` | in | `double` | `0.06` | linear coefficient c1 |
+| `quadratic` | in | `double` | `1.5` | quadratic coefficient c2 |
 
 ### `g2p_position`
 
@@ -253,7 +329,7 @@ mpmxdem: contact forces to the nodes, fb_I += N_I f_p.
 
 ### `p2g_internal_forces`
 
-mpmxdem step 2: f_I += -V_p sigma_p gradN_I + m_p g N_I.
+mpmxdem step 2: f_I += -V_p (sigma_p - visc_p I) gradN_I + m_p g N_I (visc_p = 0 without artificial_viscosity).
 
 | Slot | Flow | Type | Default | Description |
 | :--- | :---: | :--- | :--- | :--- |
@@ -278,6 +354,17 @@ mpmxdem step 3b: q_I += N_I m_p v_p.
 | :--- | :---: | :--- | :--- | :--- |
 | `mp_cells` | in | `CellList` | `required` | cells holding MPs |
 | `grid_cell_values` | in/out | `GridCellValues` | `required` | MPM nodes |
+
+### `slip_walls`
+
+Frictionless rigid walls normal to the axes (symmetry planes): sets to 0 the normal component of the nodal momentum and momentum rate of the nodes on or beyond the walls. Unset walls are at infinity.
+
+| Slot | Flow | Type | Default | Description |
+| :--- | :---: | :--- | :--- | :--- |
+| `grid_cell_values` | in/out | `GridCellValues` | `required` | MPM nodes |
+| `active_nodes` | in | `CellList` | `required` | nodes of the MP stencils (reset_nodes) |
+| `lower` | in | `Vec3d` | `-1e300` | walls x = lower.x, y = lower.y, z = lower.z |
+| `upper` | in | `Vec3d` | `1e300` | walls x = upper.x, y = upper.y, z = upper.z |
 
 ### `update_deformation`
 
