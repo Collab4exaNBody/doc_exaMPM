@@ -1,0 +1,4 @@
+# Quadratic B-spline + PIC/FLIP variant of planar_impact.msp (covers the options the other decks do not use)
+global:
+  shape_function: bspline
+mpm_velocity_update: mpm_velocity_pic_flip

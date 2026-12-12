@@ -1,0 +1,31 @@
+// Small strain isotropic linear elasticity, standard Hooke law (shear stress 2 G eps_ij; the hooke_elasticity operator
+// keeps mpmxdem's G eps_ij). Used by slope_two_layers_mfront.
+@DSL Default;
+@Behaviour Elasticity;
+@Description {
+  Small strain isotropic linear elasticity.
+}
+@ProvidesSymmetricTangentOperator;
+
+@MaterialProperty stress young;
+young.setGlossaryName("YoungModulus");
+@MaterialProperty real nu;
+nu.setGlossaryName("PoissonRatio");
+
+@LocalVariable stress lambda, mu;
+@InitLocalVariables {
+  lambda = computeLambda(young, nu);
+  mu = computeMu(young, nu);
+}
+
+@PredictionOperator {
+  static_cast<void>(smt);
+  Dt = lambda * Stensor4::IxI() + 2 * mu * Stensor4::Id();
+}
+
+@Integrator {
+  sig = lambda * trace(eto + deto) * StrainStensor::Id() + 2 * mu * (eto + deto);
+  if (computeTangentOperator_) {
+    Dt = lambda * Stensor4::IxI() + 2 * mu * Stensor4::Id();
+  }
+}

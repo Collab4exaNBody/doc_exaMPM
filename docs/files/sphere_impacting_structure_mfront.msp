@@ -1,0 +1,51 @@
+# MFront duplicate of sphere_impacting_structure (needs exaMPM built with MGIS): the block follows the Mohr-Coulomb law
+# of MFront with the Abbo-Sloan smoothing (../mfront_behaviours/MohrCoulombAbboSloan.mfront, small strain, angles in
+# degrees) instead of mpmxdem's MohrCoulomb (mohr_coulomb operator). Same elasticity, cohesion, friction angle
+# (0.7 rad = 40.1 deg) and dilatancy angle (0.05 rad = 2.86 deg); the smoothing adds a transition Lode angle and a
+# tension cut-off parameter.
+# The MFront elasticity is the standard one (shear stress 2 G eps_ij, mpmxdem's model uses G eps_ij).
+# The behaviour library is built by CMake in <build>/example/mfront_behaviours/src/libBehaviour.so. The TFEL libraries
+# must be found at run time: export LD_LIBRARY_PATH=<tfel install>/lib:$LD_LIBRARY_PATH
+#
+# mpmxdem mpm/3D/Examples/sphereImpactingStructure.sim: a rigid sphere hits a Mohr-Coulomb block on a plane.
+# SI units. Add '--nogpu false' to run on the GPU.
+
+configuration:
+  nogpu: true
+
+global:
+  dt: 1.0e-5
+  simulation_end_iteration: 49999   # 0.5 s
+
+input_data:
+  - parameters:
+      gravity: [ 0.0 , -9.81 , 0.0 ]
+  # MPM grid of 100 x 40 x 55 elements of 0.06 m: one exaNBody cell per node, domain shifted by -h/2
+  - domain:
+      cell_size: 0.06
+      grid_dims: [ 101 , 41 , 56 ]
+      bounds: [ [ -0.03 , -0.03 , -0.03 ] , [ 6.03 , 2.43 , 3.33 ] ]
+      periodic: [ false , false , false ]
+      expandable: false
+  - grid_flavor_mpm
+  - init_rcb_grid
+  - set_mp_grid: { group: 0, density: 2000., lower: [ 3.5 , 0.5 , 0.3 ], upper: [ 3.9 , 1.0 , 2.7 ], size: 0.02 }
+  - obstacles:
+      obstacles:
+        - "Sphere 0 3.1 1.0 1.4 0.1 free 30000.0 2.0 0.1 0 0"
+        - "Plane 1 0.0 0.5 0.0 8.0 0.5 0.0 8.0 0.5 4.0 0.0 0.5 4.0"
+  - contact_laws:
+      set: [ "mu 0 0 0.3", "kn 0 0 1.0e6", "en2 0 0 0.8", "kt 0 0 0.5e6",
+             "mu 0 1 1.0", "kn 0 1 1.0e6", "en2 0 1 0.8", "kt 0 1 0.5e6" ]
+
+init_epilog: mpm_init
+compute_loop: mpm_compute_loop
+
+mpm_constitutive_model:
+  - mfront:
+      group: 0
+      library: ../mfront_behaviours/src/libBehaviour.so
+      behaviour: MohrCoulombAbboSloan
+      # TensionCutOffParameter: apex rounding, 0.25 c / tan(phi)
+      material_properties: { YoungModulus: 8.0e6, PoissonRatio: 0.42, Cohesion: 1.0e4, FrictionAngle: 40.107,
+                             DilatancyAngle: 2.8648, TransitionAngle: 29.0, TensionCutOffParameter: 2.97e3 }

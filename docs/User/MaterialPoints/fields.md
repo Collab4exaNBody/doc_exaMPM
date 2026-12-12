@@ -28,6 +28,7 @@ All the material points share one field set, `MPMFieldSet` (declared in `include
 | `mp_eps_p` | `double` | equivalent plastic strain (`von_mises` and viscoplastic models) | — |
 | `mp_temp_rise` | `double` | temperature rise by plastic heating (`johnson_cook`) | — |
 | `mp_visc_p` | `double` | artificial viscous pressure (`artificial_viscosity`) | — |
+| `mp_isv` | 24 `double` | internal state variables of an [MFront behaviour](../ConstitutiveModels/mfront.md) (never written by the ParaView / XYZ writers) | — |
 | `mp_contact_dn`, `_fn`, `_ft1`, `_ft2` | `Mat3d` | contact history with each obstacle | `Neighbor::dn, fn, ft` |
 
 </div>

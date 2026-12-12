@@ -1,0 +1,22 @@
+// Finite strain J2 plasticity with linear isotropic hardening in the logarithmic strain framework (Miehe, Apel,
+// Lambrecht 2002): same model as the von_mises operator (Hencky elasticity, exponential map return) for isotropic
+// materials. Used by planar_impact_mfront.msp and taylor_bar_mfront through the mfront operator (MGIS).
+// Built by CMake with the other behaviours of this folder (example/CMakeLists.txt).
+@DSL IsotropicPlasticMisesFlow;
+@Behaviour LogarithmicJ2Plasticity;
+@Description {
+  Finite strain J2 plasticity, linear isotropic hardening, Hencky strain measure.
+}
+@StrainMeasure Hencky;
+@Epsilon 1.e-14;
+
+@MaterialProperty stress s0;
+s0.setGlossaryName("YieldStress");  // listed by MGIS as YieldStrength (glossary alias)
+@MaterialProperty stress H;
+H.setEntryName("HardeningSlope");
+
+@FlowRule {
+  f = seq - H * p - s0;
+  df_dseq = 1;
+  df_dp = -H;
+}

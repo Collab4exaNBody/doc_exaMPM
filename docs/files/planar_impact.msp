@@ -5,7 +5,7 @@
 # the linear shape functions would make the stress and the plastic strain noisy (plastic strain up to 3 times too
 # high, measured at 100 m/s).
 # Base deck: finite strain J2 plasticity (von_mises, yield stress 400 MPa as in taylor_bar) with artificial viscosity.
-# Variants, given as a second deck: planar_impact_<elastic|perzyna|norton_bingham|johnson_cook>.msp. Run each one in its
+# Variants, given as a second deck: planar_impact_<elastic|perzyna|norton_bingham|johnson_cook|bspline|mfront>.msp. Run each one in its
 # own folder (the outputs have the same names), e.g. in the build tree:
 #   mkdir -p elastic && cd elastic && ../../exaMPM ../planar_impact.msp ../planar_impact_elastic.msp
 # then 'python3 planar_impact_analysis.py' superimposes the velocity profiles.

@@ -1,0 +1,9 @@
+# MFront variant of planar_impact.msp (needs exaMPM built with MGIS): the same finite strain J2 model as von_mises,
+# written in MFront (../mfront_behaviours/LogarithmicJ2Plasticity.mfront, Hencky strain measure) and called through MGIS
+# by the mfront operator. The behaviour library is built by CMake in <build>/example/mfront_behaviours/src/libBehaviour.so;
+# elsewhere: cd ../mfront_behaviours && mfront --obuild --interface=generic *.mfront
+mpm_constitutive_model:
+  - mfront:
+      library: ../mfront_behaviours/src/libBehaviour.so
+      behaviour: LogarithmicJ2Plasticity
+      material_properties: { YoungModulus: 117.0e9, PoissonRatio: 0.35, YieldStrength: 400.0e6, HardeningSlope: 100.09e6 }

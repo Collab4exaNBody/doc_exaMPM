@@ -1,0 +1,78 @@
+// Small strain Mohr-Coulomb plasticity, non associated, with the apex and Lode angle smoothing of Abbo and Sloan
+// (1995), as implemented by T. Nagel (2019) in the TFEL documentation (docs/web/MohrCoulomb.md). Used by
+// sphere_impacting_structure_mfront and slope_two_layers_mfront. Angles in degrees (the mohr_coulomb operator takes
+// radians). Differs from mpmxdem's MohrCoulomb (mohr_coulomb operator) by the smoothing, the tension cut-off and the
+// standard elasticity (shear stress 2 G eps_ij, mpmxdem: G eps_ij).
+@DSL Implicit;
+@Behaviour MohrCoulombAbboSloan;
+@Author Thomas Nagel;
+@Date 05 / 02 / 2019;
+@Description {
+  Mohr-Coulomb plasticity with the Abbo-Sloan smoothing, non associated flow (dilatancy angle).
+}
+
+@Algorithm NewtonRaphson;
+@Brick StandardElasticity;
+
+@Includes {
+#include "TFEL/Material/MohrCoulombYieldCriterion.hxx"
+}
+
+@Theta 1.0;
+@Epsilon 1e-14;
+
+// elastic properties: YoungModulus and PoissonRatio material properties
+@RequireStiffnessTensor<UnAltered>;
+@Parameter pi = 3.14159265359;
+
+@StateVariable real p;
+p.setGlossaryName("EquivalentPlasticStrain");
+
+@MaterialProperty stress c;
+c.setEntryName("Cohesion");
+@MaterialProperty real phi;
+phi.setEntryName("FrictionAngle");
+@MaterialProperty real psi;
+psi.setEntryName("DilatancyAngle");
+@MaterialProperty real lodeT;
+lodeT.setEntryName("TransitionAngle");
+@MaterialProperty stress a;
+a.setEntryName("TensionCutOffParameter");
+
+@LocalVariable Stensor ngp;
+@LocalVariable bool F;  // if true, plastic loading
+@LocalVariable MohrCoulombParameters<StressStensor> pf;
+@LocalVariable MohrCoulombParameters<StressStensor> pg;
+@LocalVariable real a_G;
+
+@InitLocalVariables {
+  a_G = (psi != 0. && phi != 0.) ? c / tan((psi * pi) / 180) - c / tan((phi * pi) / 180) + a : a;
+  constexpr const auto u = MohrCoulombParameters<StressStensor>::DEGREE;
+  pf = makeMohrCoulombParameters<StressStensor, u>(c, phi, lodeT, a);
+  pg = makeMohrCoulombParameters<StressStensor, u>(c, psi, lodeT, a_G);
+  const auto sel = computeElasticPrediction();
+  const auto smc = computeMohrCoulombStressCriterion(pf, sel);
+  F = smc > stress(0);
+  ngp = Stensor(real(0));
+}
+
+@Integrator {
+  if (F) {
+    auto Fy = stress{};
+    auto nf = Stensor{};
+    auto Fg = stress{};
+    auto ng = Stensor{};
+    auto dng = Stensor4{};
+    std::tie(Fy, nf) = computeMohrCoulombStressCriterionNormal(pf, sig);
+    std::tie(Fg, ng, dng) = computeMohrCoulombStressCriterionSecondDerivative(pg, sig);
+    // elasticity
+    feel += dp * ng;
+    dfeel_ddeel += theta * dp * dng * D;
+    dfeel_ddp = ng;
+    // plasticity
+    fp = Fy / D(0, 0);
+    dfp_ddp = strain(0);
+    dfp_ddeel = theta * (nf | D) / D(0, 0);
+    ngp = ng;
+  }
+}

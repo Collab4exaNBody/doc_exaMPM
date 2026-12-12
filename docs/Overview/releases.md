@@ -12,9 +12,9 @@ VERSION ...)` in `CMakeLists.txt` (currently `0.1.0`).
 ## **Compatibility with onika, exaNBody & mpmxdem**
 
 <div align="center" markdown="1">
-  | exaMPM | exaNBody | onika | mpmxdem |
-  |:------:|:--------:|:-----:|:-------:|
-  | main   | main     | main  | branch `add_cmake` |
+  | exaMPM | exaNBody | onika | mpmxdem | TFEL / MGIS (optional) |
+  |:------:|:--------:|:-----:|:-------:|:-------:|
+  | main   | main     | main  | branch `add_cmake` | 5.1.0 / 3.1 |
 </div>
 
 The continuous integration of exaMPM builds onika and exaNBody from their `main` branches and mpmxdem from its
@@ -41,6 +41,9 @@ The continuous integration of exaMPM builds onika and exaNBody from their `main`
     - New example `taylor_bar` (copper Taylor impact) with its analysis script.
     - Extended XYZ output for OVITO (`mpm_xyz_output: mpm_write_xyz`).
     - Regression checks: `check_simulation_state` and `<name>_check.msp` decks run by `ctest`.
+    - MFront behaviours through MGIS (`mfront` operator, optional plugin `exaMPMMFront`, field `mp_isv`, automatic
+      substepping); MFront duplicates `taylor_bar_mfront`, `sphere_impacting_structure_mfront`,
+      `slope_two_layers_mfront`, `planar_impact_mfront[_small_strain]`.
     - exaDEM-like log line (`simulation_state`, `print_simulation_state`) and ParaView outputs of the obstacles.
 
     **⚡ Performance**

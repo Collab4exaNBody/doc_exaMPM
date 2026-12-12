@@ -1,0 +1,8 @@
+# MFront small strain variant of planar_impact.msp (needs exaMPM built with MGIS): J2 plasticity in small strain
+# (../mfront_behaviours/J2Plasticity.mfront) called through MGIS by the mfront operator. Total strain from the strain increments sym(L) dt,
+# no rotation needed (uniaxial strain). The volume still follows det F (update_deformation).
+mpm_constitutive_model:
+  - mfront:
+      library: ../mfront_behaviours/src/libBehaviour.so
+      behaviour: J2Plasticity
+      material_properties: { YoungModulus: 117.0e9, PoissonRatio: 0.35, YieldStrength: 400.0e6, HardeningSlope: 100.09e6 }

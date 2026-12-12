@@ -20,7 +20,11 @@ example/
 ├── slope_two_layers/             slope_two_layers.msp coordMP.txt  modifyMP.txt  coordPlanes0..4.txt
 ├── piles_one/                    piles_one.msp        slope.stl    coordPlanes0..4.txt
 ├── taylor_bar/                   taylor_bar.msp       taylor_bar_analysis.py
-└── planar_impact/                planar_impact.msp    planar_impact_<model>.msp  planar_impact_analysis.py
+├── planar_impact/                planar_impact.msp    planar_impact_<model>.msp  planar_impact_analysis.py
+├── mfront_behaviours/            *.mfront (compiled by the build into src/libBehaviour.so)
+├── taylor_bar_mfront/            taylor_bar_mfront.msp
+├── sphere_impacting_structure_mfront/   sphere_impacting_structure_mfront.msp
+└── slope_two_layers_mfront/      slope_two_layers_mfront.msp  (+ the files of slope_two_layers)
 ```
 
 The folders also hold the `<name>_check.msp` decks of the [regression checks](../Developer/tests.md#regression-checks).
@@ -50,6 +54,7 @@ The decks read their input files from the run directory and write their outputs 
 | [Pile in a slope](piles_one.md) | `piles_one.sim` | STL slope, Cylinder, `obstacles_delete_inside` |
 | [Taylor bar impact](taylor_bar.md) | — | `von_mises`, `update_deformation`, cylinder of MPs, XYZ output |
 | [Planar impact](planar_impact.md) | — | shock, viscoplastic models, artificial viscosity, `slip_walls` |
+| [MFront examples](mfront_examples.md) | — | MFront behaviours through MGIS: duplicates of the examples above |
 
 </div>
 

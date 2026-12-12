@@ -31,4 +31,7 @@ mpm_constitutive_model:
   - mohr_coulomb: { group: 1, young: 70.0e6, poisson: 0.42, friction_angle: 0.5, cohesion: 50., dilatancy_angle: 0.05 }
 ```
 
+Any MFront behaviour can also be used with the `mfront` operator if exaMPM was built with MGIS
+([MFront behaviours](../../User/ConstitutiveModels/mfront.md)).
+
 See [Constitutive Models](../../User/ConstitutiveModels/index.md).

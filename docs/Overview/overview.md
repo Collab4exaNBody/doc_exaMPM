@@ -52,5 +52,5 @@ for the details.
 
 `exaMPM` is a prototype. The five 3D examples of mpmxdem that can be ported are ported and validated against mpmxdem
 (see [Tutorials](../Tutorials/index.md)). A finite strain Taylor bar impact, not part of mpmxdem, has been added; it is
-not compared with reference data yet. MPI runs are not supported yet: material points are not re-binned into
+not compared with reference data yet. Any MFront behaviour can be used through MGIS (optional). MPI runs are not supported yet: material points are not re-binned into
 cells when they move, and ghost exchanges of nodal values are not wired.

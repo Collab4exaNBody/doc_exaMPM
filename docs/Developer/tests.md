@@ -49,6 +49,14 @@ box of the material points `lower_{x,y,z}` / `upper_{x,y,z}`, and `obstacle<i>_{
 The reference values hold **only for the step count of the ctest command**. To regenerate them, remove `reference:`
 and copy the block printed by the run.
 
+## MFront tests
+
+When exaMPM is built with MGIS and `mfront`, the build compiles `example/mfront_behaviours/*.mfront` into
+`<build>/example/mfront_behaviours/src/libBehaviour.so` (target `mfront_behaviours`), and `add_mfront_test` registers
+the MFront duplicates (2 threads, `LD_LIBRARY_PATH` set to the TFEL libraries): `taylor_bar_mfront`,
+`sphere_impacting_structure_mfront`, `slope_two_layers_mfront` and the variants `planar_impact_mfront`,
+`planar_impact_mfront_small_strain`. The CI does not build TFEL and MGIS: they are not covered there.
+
 ## Continuous integration
 
 `.github/workflows/install.yml` (Ubuntu 24.04, mpich), on every push and pull request:

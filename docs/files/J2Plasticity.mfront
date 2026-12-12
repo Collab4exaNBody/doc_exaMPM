@@ -1,0 +1,19 @@
+// Small strain J2 plasticity with linear isotropic hardening. Used by planar_impact_mfront_small_strain.msp through
+// the mfront operator (MGIS). Built by CMake with the other behaviours of this folder.
+@DSL IsotropicPlasticMisesFlow;
+@Behaviour J2Plasticity;
+@Description {
+  Small strain J2 plasticity, linear isotropic hardening.
+}
+@Epsilon 1.e-14;
+
+@MaterialProperty stress s0;
+s0.setGlossaryName("YieldStress");  // listed by MGIS as YieldStrength (glossary alias)
+@MaterialProperty stress H;
+H.setEntryName("HardeningSlope");
+
+@FlowRule {
+  f = seq - H * p - s0;
+  df_dseq = 1;
+  df_dp = -H;
+}

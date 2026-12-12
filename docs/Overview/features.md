@@ -50,9 +50,19 @@ icon: material/feature-search
     - Linear (Hooke) elasticity
     - Finite strain von Mises (J2) plasticity with linear hardening
     - Viscoplasticity: linear Perzyna, Norton-Bingham, Johnson-Cook
+    - Any MFront behaviour through MGIS (optional)
     - One model per material point group
 
     [:octicons-arrow-right-24: Constitutive Models](../User/ConstitutiveModels/index.md)
+
+-   :material-flask-outline:{ .lg .middle } __MFront behaviours__
+
+    ---
+
+    Behaviours written with MFront (gallery, bricks: Mohr-Coulomb, Drucker-Prager, Chaboche, ...) and compiled with
+    the `generic` interface are called through MGIS, in small or finite strain, without writing exaMPM code.
+
+    [:octicons-arrow-right-24: MFront behaviours](../User/ConstitutiveModels/mfront.md)
 
 -   :material-sphere:{ .lg .middle } __Rigid obstacles__
 

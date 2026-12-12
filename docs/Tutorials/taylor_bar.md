@@ -65,7 +65,8 @@ Material points of side h/2, `dt` ≈ $0.1\,h/c_p$, `kn` and `tolmass` scaled wi
 
 </div>
 
-These results have not been compared with reference data yet.
+These results have not been compared with reference data yet. The [MFront duplicate](mfront_examples.md#taylor-bar)
+(same model written in MFront) gives $L_1/L_0$ = 0.7529 and $D_1/D_0$ = 1.873 at $h$ = 0.4 mm.
 
 !!! tip "Small strain variant"
 

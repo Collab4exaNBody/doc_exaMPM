@@ -7,7 +7,8 @@ icon: material/format-list-bulleted
 Every operator of exaMPM, by plugin, with its slots (`exaMPM --help <operator>` prints the same information for
 your build). Slots read from the global data graph (`dt`, `gravity`, `mp_cells`, `grid`, ...) are usually not set
 in YAML. exaNBody and onika operators used by exaMPM (`domain`, `init_rcb_grid`, `write_paraview`, `global`,
-`nop`, ...) are documented in the exaNBody documentation.
+`nop`, ...) are documented in the exaNBody documentation. The `exaMPMMFront` plugin is built only with MGIS
+(see [MFront behaviours](../ConstitutiveModels/mfront.md)).
 
 ## exaMPMGrid
 
@@ -496,3 +497,34 @@ Defines the MP-obstacle contact parameters per (MP group, obstacle group).
 | `set` | in | `std::vector<std::string>` | `[]` | one parameter per line, same syntax as mpmxdem's 'set' command: '<mu\|kn\|en2\|kt> groupMP groupObst value' |
 | `mpm_contact_laws` | out | `MPMContactLaws` |  | MP-obstacle contact laws |
 
+## exaMPMMFront
+
+### `mfront`
+
+Constitutive model given by an MFront behaviour, see [MFront behaviours](../ConstitutiveModels/mfront.md) (generic interface), called through MGIS on the CPU. Small strain behaviours: total strain mp_strain += sym(L) dt (optionally after a Jaumann rotation of strain and stress), mp_stress = sigma. Finite strain behaviours: deformation gradient F0 = mp_F, F1 = (I + dt L) F0 (use mpm_kinematics: update_deformation), mp_stress = Cauchy stress. Internal state variables are stored per MP in mp_isv (capacity c_mfront_max_isv); EquivalentPlasticStrain, if present, is copied to mp_eps_p. Tensorial internal state variables are not rotated. If the integration fails on an MP, it is retried in 2, 4, ... max_substeps substeps; aborts if it still fails. Example:
+
+```yaml
+mpm_constitutive_model:
+  - mfront:
+      library: ../mfront_behaviours/src/libBehaviour.so
+      behaviour: LogarithmicJ2Plasticity
+      material_properties: { YoungModulus: 117.0e9, PoissonRatio: 0.35, YieldStrength: 400.0e6, HardeningSlope: 100.09e6 }
+```
+
+| Slot | Flow | Type | Default | Description |
+| :--- | :---: | :--- | :--- | :--- |
+| `grid` | in/out | `Grid` | `required` | material points |
+| `mp_cells` | in | `CellList` | `required` | cells holding MPs |
+| `grid_cell_values` | in | `GridCellValues` | `required` | MPM nodes |
+| `shape_function` | in | `std::string` | `"linear"` | linear, bspline or gimp (global) |
+| `dt` | in | `double` | `required` | time step |
+| `tolmass` | in | `double` | `required` | lighter nodes are ignored |
+| `group` | in | `long` | `-1` | MP group using this model, -1 for all |
+| `library` | in | `std::string` | `required` | behaviour library built by 'mfront --obuild --interface=generic' (e.g. src/libBehaviour.so) |
+| `behaviour` | in | `std::string` | `required` | behaviour name (@Behaviour) |
+| `material_properties` | in | `ValueMap` | `{}` | value of every material property of the behaviour, by name (e.g. YoungModulus) |
+| `parameters` | in | `ValueMap` | `{}` | parameters to change, by name. Parameters are global to the library: shared by every mfront operator using this behaviour |
+| `temperature` | in | `double` | `293.15` | Temperature external state variable (K), plus the MP temperature rise mp_temp_rise |
+| `external_state_variables` | in | `ValueMap` | `{}` | constant value of the other external state variables, by name |
+| `objective_rate` | in | `bool` | `false` | small strain behaviours only: rotate strain and stress with the spin first (Jaumann rate) |
+| `max_substeps` | in | `long` | `16` | if the integration fails on an MP, retry in 2, 4, ... substeps (gradient interpolated linearly) up to this number; 1: no substepping |

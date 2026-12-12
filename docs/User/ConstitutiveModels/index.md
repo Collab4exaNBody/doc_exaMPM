@@ -37,10 +37,11 @@ $$
 | [Linear Perzyna](perzyna.md) | `perzyna` | — |
 | [Norton-Bingham](norton_bingham.md) | `norton_bingham` | — |
 | [Johnson-Cook](johnson_cook.md) | `johnson_cook` | — |
+| [Any MFront behaviour](mfront.md) (MGIS, optional) | `mfront` | — |
 
 </div>
 
-All the models run on the GPU.
+All the models run on the GPU, except `mfront` (CPU).
 
 ## Large deformations
 
@@ -48,3 +49,5 @@ All the models run on the GPU.
   need `mpm_kinematics: update_deformation` (see [Numerical Scheme](../NumericalScheme/index.md#kinematics)).
 - `mohr_coulomb` with `objective_rate: true` first rotates its state by the spin (Jaumann rate).
 - `hooke_elasticity` is small strain only.
+- `mfront` reads the kind of behaviour from the MFront library: small strain (strain increment, optional Jaumann
+  rotation) or finite strain (deformation gradient, needs `update_deformation`). See [MFront behaviours](mfront.md).

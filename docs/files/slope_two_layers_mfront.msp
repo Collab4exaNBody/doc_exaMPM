@@ -1,0 +1,62 @@
+# MFront duplicate of slope_two_layers (needs exaMPM built with MGIS): two behaviours of the same library, one per MP
+# group. The slope (group 0) is elastic (../mfront_behaviours/Elasticity.mfront) and the weak layer (group 1) follows
+# the smoothed Mohr-Coulomb law of MFront (MohrCoulombAbboSloan.mfront, angles in degrees: friction 0.5 rad = 28.6 deg,
+# dilatancy 0.05 rad = 2.86 deg) instead of mpmxdem's MohrCoulomb.
+# The MFront elasticity is the standard one (shear stress 2 G eps_ij, mpmxdem's model uses G eps_ij).
+# The behaviour library is built by CMake in <build>/example/mfront_behaviours/src/libBehaviour.so. The TFEL libraries
+# must be found at run time: export LD_LIBRARY_PATH=<tfel install>/lib:$LD_LIBRARY_PATH
+#
+# mpmxdem mpm/3D/Examples/slopeTwoLayers.sim: an elastic slope with a weaker Mohr-Coulomb layer, in a box. SI units.
+# Reads the Blender files of the original example from the run directory (not in mpmxdem). This folder holds
+# small synthetic ones, used by the tests:
+# coordMP.txt (slope), modifyMP.txt (layer) and coordPlanes0..4.txt (box).
+# mpmxdem changes the model of the layer MPs but keeps their group (0); in exaMPM the model is chosen by group, so the
+# layer is group 1, with the same contact laws as group 0.
+
+configuration:
+  nogpu: true
+
+global:
+  dt: 1.0e-5
+  simulation_end_iteration: 299999   # mpmxdem: nstep 300000
+  mpm_vtk_period: 2000
+
+input_data:
+  - parameters:
+      gravity: [ 0.0 , -9.81 , 0.0 ]
+  # mpmxdem new_set_grid 13 7 6 0.25: 52 x 28 x 24 elements of 0.25 m
+  - domain:
+      cell_size: 0.25
+      grid_dims: [ 53 , 29 , 25 ]
+      bounds: [ [ -0.125 , -0.125 , -0.125 ] , [ 13.125 , 7.125 , 6.125 ] ]
+      periodic: [ false , false , false ]
+      expandable: false
+  - grid_flavor_mpm
+  - init_rcb_grid
+  - blender_set_mp_grid: { group: 0, density: 2000., file: coordMP.txt, size: 0.125 }
+  - blender_modify_mp: { group: 1, density: 2000., file: modifyMP.txt }
+  - obstacles:
+      obstacles: [ "Plane2 0 coordPlanes0.txt", "Plane2 1 coordPlanes1.txt", "Plane2 1 coordPlanes2.txt",
+                   "Plane2 1 coordPlanes3.txt", "Plane2 1 coordPlanes4.txt" ]
+  - contact_laws:
+      set: [ "mu 0 0 0.3", "kn 0 0 1.0e6", "en2 0 0 0.8", "kt 0 0 0.5e6",
+             "mu 0 1 0.0", "kn 0 1 1.0e6", "en2 0 1 0.8", "kt 0 1 0.5e6",
+             "mu 1 0 0.3", "kn 1 0 1.0e6", "en2 1 0 0.8", "kt 1 0 0.5e6",
+             "mu 1 1 0.0", "kn 1 1 1.0e6", "en2 1 1 0.8", "kt 1 1 0.5e6" ]
+
+init_epilog: mpm_init
+compute_loop: mpm_compute_loop
+
+mpm_constitutive_model:
+  - mfront:
+      group: 0
+      library: ../mfront_behaviours/src/libBehaviour.so
+      behaviour: Elasticity
+      material_properties: { YoungModulus: 200.0e8, PoissonRatio: 0.42 }
+  - mfront:
+      group: 1
+      library: ../mfront_behaviours/src/libBehaviour.so
+      behaviour: MohrCoulombAbboSloan
+      # TensionCutOffParameter: apex rounding, 0.25 c / tan(phi)
+      material_properties: { YoungModulus: 70.0e6, PoissonRatio: 0.42, Cohesion: 5.0e1, FrictionAngle: 28.648,
+                             DilatancyAngle: 2.8648, TransitionAngle: 29.0, TensionCutOffParameter: 22.9 }
