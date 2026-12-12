@@ -8,7 +8,9 @@
 # Variants, given as a second deck: planar_impact_<elastic|perzyna|norton_bingham|johnson_cook|bspline|mfront>.msp. Run each one in its
 # own folder (the outputs have the same names), e.g. in the build tree:
 #   mkdir -p elastic && cd elastic && ../../exaMPM ../planar_impact.msp ../planar_impact_elastic.msp
-# then 'python3 planar_impact_analysis.py' superimposes the velocity profiles.
+# then 'python3 planar_impact_analysis.py' superimposes the velocity profiles. MFront duplicates of the 5 models:
+# planar_impact_mfront[_elastic|_perzyna|_norton_bingham|_johnson_cook].msp, run in the folders mfront, mfront_elastic, ...;
+# 'planar_impact_analysis.py --mfront' draws them in a second column (planar_impact_mfront.png).
 # Expected (linear elasticity, no EOS): c_p = 4586 m/s, bulk c_b = 3815 m/s, Hugoniot elastic limit Y (K/2G + 2/3) =
 # 0.87 GPa at a velocity jump of 21 m/s, plateau at 200 m/s, about twice the plateau at the free face after the arrival
 # of the shock (velocities in the frame of the sample at rest).

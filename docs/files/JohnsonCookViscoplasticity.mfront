@@ -1,0 +1,149 @@
+// Finite strain Johnson-Cook viscoplasticity, Hencky strain measure: same model as the johnson_cook operator.
+// Backward Euler on p: seq = (A + B p^n) (1 + C ln max(dp/dt / rate0, 1)) (1 - Th^m) at the end of the step, with the
+// homologous temperature Th = (T - Tref) / (Tmelt - Tref) of the beginning of the step; adiabatic heating
+// dT = beta seq dp / (rho0 cp) (plastic work per unit initial volume), kept in the state variable TemperatureRise.
+// T = Temperature (external state variable, the temperature slot of the mfront operator) + TemperatureRise.
+// Used by planar_impact_mfront_johnson_cook.msp through the mfront operator (MGIS). Built by CMake with the others.
+// Analytical jacobian after the TFEL test JohnsonCook_ssr (G. Michal); initial guess from a scalar radial return.
+@DSL Implicit;
+@Behaviour JohnsonCookViscoplasticity;
+@Description {
+  Finite strain Johnson-Cook viscoplasticity with adiabatic heating, Hencky strain measure.
+}
+@StrainMeasure Hencky;
+@Algorithm NewtonRaphson;
+@Theta 1.;
+@Epsilon 1.e-14;
+
+@Brick StandardElasticity;
+
+@MaterialProperty stress A;
+A.setEntryName("A");
+@MaterialProperty stress B;
+B.setEntryName("B");
+@MaterialProperty real nh;
+nh.setEntryName("HardeningExponent");
+@MaterialProperty real C;
+C.setEntryName("C");
+@MaterialProperty real rate0;
+rate0.setEntryName("ReferenceStrainRate");
+@MaterialProperty real mt;
+mt.setEntryName("ThermalExponent");
+@MaterialProperty temperature Tref;
+Tref.setEntryName("ReferenceTemperature");
+@MaterialProperty temperature Tmelt;
+Tmelt.setEntryName("MeltingTemperature");
+@MaterialProperty real beta;
+beta.setEntryName("TaylorQuinneyCoefficient");
+@MaterialProperty real cp;
+cp.setGlossaryName("SpecificHeat");
+@MaterialProperty massdensity rho0;
+rho0.setEntryName("InitialMassDensity");
+
+@StateVariable strain p;
+p.setGlossaryName("EquivalentPlasticStrain");
+@PhysicalBounds p in [0:*[;
+@AuxiliaryStateVariable temperature Trise;
+Trise.setEntryName("TemperatureRise");
+
+@LocalVariable bool plastic;
+@LocalVariable real thermal;  // 1 - Th^m, beginning of the step
+@LocalVariable strain dp0;    // rate0 dt
+@LocalVariable stress mu;     // shear modulus
+
+@InitLocalVariables {
+  const auto th = (T + Trise - Tref) / (Tmelt - Tref);
+  thermal = th <= 0 ? real(1) : (th >= 1 ? real(0) : 1 - pow(th, mt));
+  dp0 = rate0 * dt;
+  mu = young / (2 * (1 + nu));
+  const auto seqel = sigmaeq(computeElasticPrediction());
+  const auto y = (p > 0 ? A + B * pow(p, nh) : A) * thermal;
+  plastic = (seqel > y) && (seqel > 0);
+}
+
+// initial guess = solution of the scalar radial return (exact for isotropic elasticity), found by the bracketing
+// (Ridders) solver of the johnson_cook operator: Newton from dp = 0 overshoots (ln dp, p^n has an infinite slope at 0)
+// (the @Predictor code is inlined in integrate(): no early return here)
+@Predictor {
+  if (plastic) {
+    const auto sigel = computeElasticPrediction();
+    const auto q = sigmaeq(sigel);
+    const auto flow = [this](const real x) {
+      const auto p_ = p + x;
+      const auto hard = p_ > 0 ? A + B * pow(p_, nh) : A;
+      return hard * (x > dp0 ? 1 + C * log(x / dp0) : real(1)) * thermal;
+    };
+    const auto flow0 = flow(real(0));
+    real a = 0, b = (q - flow0) / (3 * mu);
+    real fa = q - flow0, fb = q - 3 * mu * b - flow(b);
+    real x = b;
+    if (fb < 0) {
+      x = 0.5 * (a + b);
+      for (int it = 0; it < 60; it++) {
+        const auto m = 0.5 * (a + b), fm = q - 3 * mu * m - flow(m);
+        if (fm == 0) {
+          x = m;
+          break;
+        }
+        x = m + (m - a) * fm / sqrt(fm * fm - fa * fb);
+        if (!(x > a && x < b)) {
+          x = m;
+        }
+        const auto fx = q - 3 * mu * x - flow(x);
+        if (fabs(fx) <= 1.e-13 * q) {
+          break;
+        }
+        if (fm > 0) {
+          a = m, fa = fm;
+        } else {
+          b = m, fb = fm;
+        }
+        if (x > a && x < b) {
+          if (fx > 0) {
+            a = x, fa = fx;
+          } else {
+            b = x, fb = fx;
+          }
+        }
+        if (b - a <= 1.e-15 * b) {
+          x = 0.5 * (a + b);
+          break;
+        }
+      }
+    }
+    dp = x;
+    deel = deto - x * eval(3 * deviator(sigel) / (2 * q));
+  }
+}
+
+@Integrator {
+  if (!plastic) {
+    return true;
+  }
+  const auto seq = sigmaeq(sig);
+  const auto iseq = 1 / max(seq, real(1.e-12) * young);
+  const auto n_ = eval(3 * deviator(sig) * (iseq / 2));
+  const auto p_ = p + dp;
+  // hardening and rate factors and their derivatives with respect to dp
+  const auto hard = p_ > 0 ? A + B * pow(p_, nh) : A;
+  const auto dhard = p_ > 0 ? B * nh * pow(p_, nh - 1) : real(0);
+  auto rate = real(1);
+  auto drate = real(0);
+  if (dp > dp0) {
+    rate += C * log(dp / dp0);
+    drate = C / dp;
+  }
+  const auto rp = hard * rate * thermal;
+  fp = (seq - rp) / young;
+  dfp_ddeel = 2 * (mu / young) * n_;
+  dfp_ddp = -(dhard * rate + hard * drate) * thermal / young;
+  feel += dp * n_;
+  dfeel_ddeel += 2 * mu * dp * (Stensor4::M() - (n_ ^ n_)) * iseq;
+  dfeel_ddp = n_;
+}
+
+@UpdateAuxiliaryStateVariables {
+  if (cp > 0) {
+    Trise += beta * sigmaeq(sig) * dp / (rho0 * cp);
+  }
+}

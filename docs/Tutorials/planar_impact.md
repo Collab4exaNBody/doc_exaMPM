@@ -50,9 +50,10 @@ Each variant is a second deck that replaces the constitutive model:
 
 The viscosities of the Perzyna and Norton-Bingham variants are illustrative, not fitted.
 
-With exaMPM built with MGIS, `planar_impact_mfront.msp` (MFront `LogarithmicJ2Plasticity`, the same model as
-`von_mises`, equal to $2\times10^{-13}$) and `planar_impact_mfront_small_strain.msp` (small strain `J2Plasticity`)
-use [MFront behaviours](../User/ConstitutiveModels/mfront.md), see [MFront examples](mfront_examples.md).
+With exaMPM built with MGIS, each of the five models also has an [MFront](../User/ConstitutiveModels/mfront.md)
+duplicate (`planar_impact_mfront[_elastic|_perzyna|_norton_bingham|_johnson_cook].msp`). The duplicates give the same
+profiles to round-off, see [MFront examples](mfront_examples.md#planar-impact). `planar_impact_mfront_small_strain.msp`
+uses the small strain `J2Plasticity`.
 
 ## Key points
 

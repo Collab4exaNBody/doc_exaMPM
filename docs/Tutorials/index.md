@@ -20,7 +20,8 @@ example/
 ├── slope_two_layers/             slope_two_layers.msp coordMP.txt  modifyMP.txt  coordPlanes0..4.txt
 ├── piles_one/                    piles_one.msp        slope.stl    coordPlanes0..4.txt
 ├── taylor_bar/                   taylor_bar.msp       taylor_bar_analysis.py
-├── planar_impact/                planar_impact.msp    planar_impact_<model>.msp  planar_impact_analysis.py
+├── planar_impact/                planar_impact.msp    planar_impact_<model>.msp  planar_impact_mfront_<model>.msp
+│                                 planar_impact_analysis.py
 ├── mfront_behaviours/            *.mfront (compiled by the build into src/libBehaviour.so)
 ├── taylor_bar_mfront/            taylor_bar_mfront.msp
 ├── sphere_impacting_structure_mfront/   sphere_impacting_structure_mfront.msp

@@ -1,0 +1,9 @@
+# MFront variant of planar_impact_elastic.msp (needs exaMPM built with MGIS): Hencky elasticity, i.e.
+# ../mfront_behaviours/LogarithmicJ2Plasticity.mfront with an unreachable yield stress, as the native variant.
+# The behaviour library is built by CMake in <build>/example/mfront_behaviours/src/libBehaviour.so, linked from
+# <build>/example/planar_impact/mfront_behaviours so that the path also holds in the run subfolders of planar_impact.msp.
+mpm_constitutive_model:
+  - mfront:
+      library: ../mfront_behaviours/src/libBehaviour.so
+      behaviour: LogarithmicJ2Plasticity
+      material_properties: { YoungModulus: 117.0e9, PoissonRatio: 0.35, YieldStrength: 1.0e15, HardeningSlope: 0.0 }

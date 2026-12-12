@@ -1,0 +1,36 @@
+// Finite strain J2 viscoplasticity, Norton-Bingham law, linear isotropic hardening, Hencky strain measure: same model
+// as the norton_bingham operator (backward Euler: seq = s0 + H p + D (dp/dt / rate0)^(1/n) at the end of the step).
+// Used by planar_impact_mfront_norton_bingham.msp through the mfront operator (MGIS). Built by CMake with the others.
+@DSL IsotropicStrainHardeningMisesCreep;
+@Behaviour NortonBinghamViscoplasticity;
+@Description {
+  Finite strain J2 viscoplasticity, dp/dt = rate0 <(seq - s0 - H p) / D>^n, Hencky strain measure.
+}
+@StrainMeasure Hencky;
+@Theta 1.;
+@Epsilon 1.e-14;
+
+@MaterialProperty stress s0;
+s0.setGlossaryName("YieldStress");  // listed by MGIS as YieldStrength (glossary alias)
+@MaterialProperty stress H;
+H.setEntryName("HardeningSlope");
+@MaterialProperty stress Dr;
+Dr.setEntryName("Drag");
+@MaterialProperty real nexp;
+nexp.setEntryName("NortonExponent");
+@MaterialProperty real rate0;
+rate0.setEntryName("ReferenceStrainRate");
+
+@FlowRule {
+  const auto over = (seq - s0 - H * p) / Dr;
+  if (over > 0) {
+    const auto tmp = rate0 * pow(over, nexp - 1);
+    f = tmp * over;
+    df_dseq = nexp * tmp / Dr;
+    df_dp = -H * nexp * tmp / Dr;
+  } else {
+    f = 0;
+    df_dseq = 0;
+    df_dp = 0;
+  }
+}

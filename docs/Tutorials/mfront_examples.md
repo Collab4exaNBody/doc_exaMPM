@@ -15,6 +15,7 @@ called through MGIS by the `mfront` operator. They need exaMPM built with MGIS a
 | `taylor_bar_mfront` | [Taylor bar](taylor_bar.md) | `LogarithmicJ2Plasticity` | finite strain MFront law = `von_mises` |
 | `planar_impact_mfront.msp` (variant) | [Planar impact](planar_impact.md) | `LogarithmicJ2Plasticity` | same, to round-off |
 | `planar_impact_mfront_small_strain.msp` (variant) | [Planar impact](planar_impact.md) | `J2Plasticity` | small strain MFront law |
+| `planar_impact_mfront_<model>.msp` (4 variants) | [Planar impact](planar_impact.md) | `LogarithmicJ2Plasticity`, `PerzynaViscoplasticity`, `NortonBinghamViscoplasticity`, `JohnsonCookViscoplasticity` | the elastic and viscoplastic models, equal to the native operators to round-off ([below](#planar-impact)) |
 | `sphere_impacting_structure_mfront` | [Sphere impacting a structure](sphere_impacting_structure.md) | `MohrCoulombAbboSloan` | a law that exaMPM does not have |
 | `slope_two_layers_mfront` | [Slope with two layers](slope_two_layers.md) | `Elasticity`, `MohrCoulombAbboSloan` | two behaviours of one library, one per group |
 | `hertz_contact_mfront` | mfem-mgis-examples ex9 (own page: [Hertz contact](hertz_contact.md)) | `Elasticity` | comparison with Hertz theory |
@@ -36,6 +37,24 @@ cd example/mfront_behaviours && mfront --obuild --interface=generic *.mfront
 
     ```cpp linenums="1"
     --8<-- "docs/files/LogarithmicJ2Plasticity.mfront"
+    ```
+
+=== "PerzynaViscoplasticity"
+
+    ```cpp linenums="1"
+    --8<-- "docs/files/PerzynaViscoplasticity.mfront"
+    ```
+
+=== "NortonBinghamViscoplasticity"
+
+    ```cpp linenums="1"
+    --8<-- "docs/files/NortonBinghamViscoplasticity.mfront"
+    ```
+
+=== "JohnsonCookViscoplasticity"
+
+    ```cpp linenums="1"
+    --8<-- "docs/files/JohnsonCookViscoplasticity.mfront"
     ```
 
 === "J2Plasticity"
@@ -100,6 +119,92 @@ material. The full run (7000 steps, 143k material points, 8 threads: 5 min) give
 The two runs differ by round-off from the first step (the MFront law is solved by Newton iterations, `von_mises` in
 closed form); the contacts amplify it, so the ctest of each example has its own reference values. On the planar
 impact, which has no such amplification, the two operators agree to $2\times10^{-13}$ after 100 plastic steps.
+
+## Planar impact
+
+Each of the five models of the [planar impact](planar_impact.md) has an MFront duplicate, a variant deck given after
+`planar_impact.msp`:
+
+<div class="center-table" markdown>
+
+| exaMPM operator | Variant deck | MFront behaviour | DSL |
+| :--- | :--- | :--- | :--- |
+| `von_mises` with an unreachable yield stress (elastic) | `planar_impact_mfront_elastic.msp` | `LogarithmicJ2Plasticity` with `YieldStrength: 1e15` | `IsotropicPlasticMisesFlow` |
+| `von_mises` | `planar_impact_mfront.msp` | `LogarithmicJ2Plasticity` | `IsotropicPlasticMisesFlow` |
+| `perzyna` | `planar_impact_mfront_perzyna.msp` | `PerzynaViscoplasticity` | `IsotropicStrainHardeningMisesCreep` |
+| `norton_bingham` | `planar_impact_mfront_norton_bingham.msp` | `NortonBinghamViscoplasticity` | `IsotropicStrainHardeningMisesCreep` |
+| `johnson_cook` | `planar_impact_mfront_johnson_cook.msp` | `JohnsonCookViscoplasticity` | `Implicit` |
+
+</div>
+
+All of them use `@StrainMeasure Hencky` and `@Theta 1`. In the logarithmic strain framework, they solve the same
+backward Euler equations as the native operators:
+
+- **Perzyna**: $\sigma_{eq} - \sigma_0 - H p = \eta\, \dot p$.
+- **Norton-Bingham**: $\dot p = \dot p_0 \langle (\sigma_{eq} - \sigma_0 - H p) / D \rangle^n$.
+- **Johnson-Cook**: $\sigma_{eq} = (A + B p^n)\,(1 + C \ln \max(\dot p / \dot p_0, 1))\,(1 - T_h^m)$. The homologous
+  temperature $T_h$ is taken at the beginning of the step. The adiabatic heating
+  $\beta\, \sigma_{eq}\, \Delta p / (\rho_0 c_p)$ is kept in the internal state variable `TemperatureRise`. The initial
+  temperature is the `temperature` slot of the `mfront` operator.
+
+=== "Elastic"
+
+    ```yaml
+    --8<-- "docs/files/planar_impact_mfront_elastic.msp"
+    ```
+
+=== "Perzyna"
+
+    ```yaml
+    --8<-- "docs/files/planar_impact_mfront_perzyna.msp"
+    ```
+
+=== "Norton-Bingham"
+
+    ```yaml
+    --8<-- "docs/files/planar_impact_mfront_norton_bingham.msp"
+    ```
+
+=== "Johnson-Cook"
+
+    ```yaml
+    --8<-- "docs/files/planar_impact_mfront_johnson_cook.msp"
+    ```
+
+Each variant runs in its own folder, as the native ones. Then `planar_impact_analysis.py --mfront` draws the MFront
+profiles in a second column:
+
+```bash linenums="1"
+export LD_LIBRARY_PATH=${TFEL_INSTALL_DIR}/lib:$LD_LIBRARY_PATH
+cd build-exampm/example/planar_impact
+for v in mfront mfront_elastic mfront_perzyna mfront_norton_bingham mfront_johnson_cook; do
+  mkdir -p $v && (cd $v && ../../exaMPM ../planar_impact.msp ../planar_impact_$v.msp --omp_num_threads 8)
+done
+python3 planar_impact_analysis.py --mfront --out planar_impact_mfront.png   # after the native runs
+```
+
+The build links `<build>/example/planar_impact/mfront_behaviours` to the behaviour folder, so the decks'
+`../mfront_behaviours/src/libBehaviour.so` path also holds in these subfolders. Each run takes about 1 minute on 8
+threads.
+
+<figure markdown="span">
+  ![planar_impact_mfront](../images/examples/planar_impact_mfront.png){ width="1000" }
+  <figcaption>Velocity profiles: exaMPM operators (left) and MFront behaviours (right)</figcaption>
+</figure>
+
+The two columns are the same. At 1.6 µs, the largest velocity difference between a native run and its MFront duplicate
+is between $2\times10^{-9}$ and $2\times10^{-8}$ m/s. The values of the 100 step regression checks agree to
+$4\times10^{-13}$ (relative).
+
+!!! tip "Writing the Johnson-Cook law"
+
+    Two pitfalls, both fixed in `JohnsonCookViscoplasticity.mfront`:
+
+    - MFront inlines the `@Predictor` block in `integrate()`: a `return true` there skips the whole integration, and the
+      stress is never updated.
+    - Newton iterations from $\Delta p = 0$ diverge, because of $\ln \Delta p$ and the infinite slope of $p^n$ at 0. The
+      predictor first solves the scalar radial return with the bracketing solver of the `johnson_cook` operator. Newton
+      then starts from that solution.
 
 ## Sphere impacting a structure
 

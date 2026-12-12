@@ -1,0 +1,31 @@
+// Finite strain J2 viscoplasticity, linear Perzyna overstress law, linear isotropic hardening, Hencky strain measure:
+// same model as the perzyna operator (backward Euler: seq - s0 - H p = eta dp/dt at the end of the step).
+// Used by planar_impact_mfront_perzyna.msp through the mfront operator (MGIS). Built by CMake with the other behaviours.
+@DSL IsotropicStrainHardeningMisesCreep;
+@Behaviour PerzynaViscoplasticity;
+@Description {
+  Finite strain J2 viscoplasticity, linear Perzyna law dp/dt = <seq - s0 - H p> / eta, Hencky strain measure.
+}
+@StrainMeasure Hencky;
+@Theta 1.;
+@Epsilon 1.e-14;
+
+@MaterialProperty stress s0;
+s0.setGlossaryName("YieldStress");  // listed by MGIS as YieldStrength (glossary alias)
+@MaterialProperty stress H;
+H.setEntryName("HardeningSlope");
+@MaterialProperty real eta;
+eta.setEntryName("Viscosity");  // Pa s
+
+@FlowRule {
+  const auto over = seq - s0 - H * p;
+  if (over > 0) {
+    f = over / eta;
+    df_dseq = 1 / eta;
+    df_dp = -H / eta;
+  } else {
+    f = 0;
+    df_dseq = 0;
+    df_dp = 0;
+  }
+}

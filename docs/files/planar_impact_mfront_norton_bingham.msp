@@ -1,0 +1,10 @@
+# MFront variant of planar_impact_norton_bingham.msp (needs exaMPM built with MGIS):
+# ../mfront_behaviours/NortonBinghamViscoplasticity.mfront.
+# The behaviour library is built by CMake in <build>/example/mfront_behaviours/src/libBehaviour.so, linked from
+# <build>/example/planar_impact/mfront_behaviours so that the path also holds in the run subfolders of planar_impact.msp.
+mpm_constitutive_model:
+  - mfront:
+      library: ../mfront_behaviours/src/libBehaviour.so
+      behaviour: NortonBinghamViscoplasticity
+      material_properties: { YoungModulus: 117.0e9, PoissonRatio: 0.35, YieldStrength: 400.0e6, HardeningSlope: 100.09e6,
+                             Drag: 200.0e6, NortonExponent: 2.0, ReferenceStrainRate: 1.0e5 }
