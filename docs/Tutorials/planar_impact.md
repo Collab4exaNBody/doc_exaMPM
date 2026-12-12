@@ -14,6 +14,15 @@ face is free. It is the shock given by a copper flyer at 400 m/s. The same deck 
 elasticity, finite strain J2 plasticity ([`von_mises`](../User/ConstitutiveModels/von_mises.md), the base deck) and three viscoplastic models. Not a port of mpmxdem, and not compared with
 experiments. There is no equation of state: the pressure comes from the Hencky elasticity.
 
+<figure markdown="span">
+  ![planar_impact_mfront_render](../images/examples/planar_impact_mfront_render.png){ width="1000" }
+  <figcaption>Mean stress of the base model (finite strain J2): the shock (about 6.5 GPa) runs from the rigid wall to the
+  free face; at 1.6 µs the release wave comes back from the free face. Cross-section enlarged 6 times.</figcaption>
+</figure>
+
+The picture comes from the MFront duplicate `planar_impact_mfront.msp`, identical to the base deck to round-off (see
+[MFront examples](mfront_examples.md#planar-impact) and [Example images](../User/Outputs/visualization.md#example-images)).
+
 ## Deck
 
 ```yaml linenums="1"
