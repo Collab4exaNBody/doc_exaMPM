@@ -86,6 +86,7 @@ nav = [
         "Tutorials/piles_one.md",
         "Tutorials/taylor_bar.md",
         "Tutorials/planar_impact.md",
+        "Tutorials/hertz_contact.md",
         "Tutorials/mfront_examples.md"
     ]},
     {"Developer Guide" = [

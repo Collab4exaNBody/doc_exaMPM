@@ -52,7 +52,7 @@ obstacle 1: Plane group=1 driven mass=0.0000000000e+00
 | `obstacles_reset`, `obstacles_predict`, `obstacles_correct` | obstacle motion, in each step |
 | `contact_forces` | material point-obstacle contact forces, in each step |
 | `check_proximity` | periodic reset of the contact history (`mpm_prox_period`) |
-| `print_obstacles` | log of the free obstacles |
+| `print_obstacles` | log of the free obstacles (`driven: true`: of all the obstacles) |
 | `paraview_obstacles` | VTK surfaces of the obstacles |
 
 </div>

@@ -133,7 +133,7 @@ Geostatic initial stress, like mpmxdem's set_K0_stress command: with d the depth
 
 ### `set_mp_grid`
 
-Fills a box with cubic material points of side 'size', at rest and stress free, like mpmxdem's set_MP_grid command. Also sets the previous position to the current one (mpmxdem: MPMbox::init). With shape: cylinder, only the MPs whose centre is inside the cylinder inscribed in the box along 'axis' are kept (radius = half of the smaller side of the cross-section). 'velocity' gives all the MPs an initial velocity.
+Fills a box with cubic material points of side 'size', at rest and stress free, like mpmxdem's set_MP_grid command. Also sets the previous position to the current one (mpmxdem: MPMbox::init). With shape: cylinder, only the MPs whose centre is inside the cylinder inscribed in the box along 'axis' are kept (centre and radius from the box cross-section: radius = half of its smaller side), unless 'center' and 'radius' are given: e.g. a quarter of a disc for a model with two symmetry planes. 'velocity' gives all the MPs an initial velocity, e.g. for an impact.
 
 | Slot | Flow | Type | Default | Description |
 | :--- | :---: | :--- | :--- | :--- |
@@ -144,6 +144,8 @@ Fills a box with cubic material points of side 'size', at rest and stress free, 
 | `size` | in | `double` | `required` | side of the cubic material points |
 | `shape` | in | `std::string` | `"box"` | box, or cylinder: only the MPs of the box inside the cylinder inscribed in it along 'axis' |
 | `axis` | in | `long` | `1` | cylinder axis: 0 (x), 1 (y) or 2 (z) |
+| `center` | in | `Vec3d` | optional | cylinder: a point of its axis (default: centre of the box cross-section) |
+| `radius` | in | `double` | optional | cylinder radius (default: half of the smaller side of the box cross-section) |
 | `velocity` | in | `Vec3d` | `[0, 0, 0]` | initial velocity of the MPs |
 
 ### `simulation_state`
@@ -458,10 +460,11 @@ Writes the obstacle surfaces in a legacy VTK polydata file (one file per call), 
 
 ### `print_obstacles`
 
-Prints the position, velocity and contact force of the free obstacles.
+Prints the position, velocity and contact force of the free obstacles (all obstacles with driven: true).
 
 | Slot | Flow | Type | Default | Description |
 | :--- | :---: | :--- | :--- | :--- |
+| `driven` | in | `bool` | `false` | also print the driven obstacles (imposed velocity or frozen) |
 | `mpm_obstacles` | in | `MPMObstacles` | `required` | rigid obstacles |
 | `timestep` | in | `long` | `required` | current time step |
 | `physical_time` | in | `double` | `required` | current physical time |

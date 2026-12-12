@@ -43,6 +43,14 @@ free obstacle:
 mpm_log_extra: print_obstacles
 ```
 
+With `driven: true` it also prints the obstacles driven in velocity or frozen, e.g. to read the force on an indenter
+([Hertz contact](../../Tutorials/hertz_contact.md)):
+
+```yaml
+mpm_log_extra:
+  - print_obstacles: { driven: true }
+```
+
 ```text
 obstacle 0 step      100 t 1.000000e-03 pos  3.102000000e+00  1.000097523e+00  1.400000000e+00 vel  2.000000000e+00  9.509500000e-02  0.000000000e+00 force  0.000000000e+00  0.000000000e+00  0.000000000e+00
 ```

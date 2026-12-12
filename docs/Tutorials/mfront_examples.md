@@ -17,6 +17,7 @@ called through MGIS by the `mfront` operator. They need exaMPM built with MGIS a
 | `planar_impact_mfront_small_strain.msp` (variant) | [Planar impact](planar_impact.md) | `J2Plasticity` | small strain MFront law |
 | `sphere_impacting_structure_mfront` | [Sphere impacting a structure](sphere_impacting_structure.md) | `MohrCoulombAbboSloan` | a law that exaMPM does not have |
 | `slope_two_layers_mfront` | [Slope with two layers](slope_two_layers.md) | `Elasticity`, `MohrCoulombAbboSloan` | two behaviours of one library, one per group |
+| `hertz_contact_mfront` | mfem-mgis-examples ex9 (own page: [Hertz contact](hertz_contact.md)) | `Elasticity` | comparison with Hertz theory |
 
 </div>
 

@@ -1,0 +1,102 @@
+# Hertz contact (sphere on a flat), after example 9 of mfem-mgis-examples (Hertz3D: quarter model, third medium contact)
+# Needs exaMPM built with MGIS: the foundation follows the linear elastic law of ../mfront_behaviours/Elasticity.mfront
+# (small strain), called through MGIS by the mfront operator.
+# The behaviour library is built by CMake in <build>/example/mfront_behaviours/src/libBehaviour.so. The TFEL libraries
+# must be found at run time: export LD_LIBRARY_PATH=<tfel install>/lib:$LD_LIBRARY_PATH
+#
+# Geometry of mfem-mgis ex9 (hertz3D_test.geo), quarter model (symmetry planes x = 0 and z = 0):
+#   - foundation: quarter of a disc of radius W = 2 R, depth Hf = 0.9 R, top face y = h + Hf (model shifted by h), bottom face on a frictionless
+#     wall (mfem-mgis clamps x and y);
+#   - indenter: sphere of radius R = 1 m, initial gap 0.01 R, pushed down at constant velocity.
+# Differences with mfem-mgis: the contact is a penalty MP-obstacle contact law (frictionless, elastic) instead of a third
+# medium, and the indenter is rigid (mfem-mgis: elastic, 10 times stiffer than the foundation). Hertz theory with a rigid
+# indenter: F = 4/3 E/(1 - nu^2) sqrt(R) delta^1.5 for the full sphere (F/4 on the quarter model), delta = approach
+# (indenter displacement - gap), contact radius a = sqrt(R delta).
+# Explicit dynamics: the indenter moves at 5 m/s, i.e. 0.05 m in 10 ms = 30 times the time a P wave needs to cross the
+# foundation, close to quasi-static.
+# The foundation is finite (Hf = 0.9 R, base fixed): F(delta) is above Hertz (half-space) by 10 to 30 % for any method
+# (mfem-mgis ex9 hertz3D.gp: "differs from the FEM by the bulk compliance of the finite bodies"). The analysis also
+# compares the approach relative to a point of the axis at depth Hf/2 with the exact half-space solution (--local).
+# Outputs: MP fields (extended XYZ, OVITO) in mpm_xyz/ every 2500 steps (88 MB each) and at the end.
+# Analysis: ../exaMPM hertz_contact_mfront.msp | tee hertz.log, then python3 hertz_contact_analysis.py hertz.log
+# --plot hertz_contact_force.png --local mpm_xyz --xyz mpm_xyz/mpm_000020000.xyz (force on the sphere printed by
+# print_obstacles every mpm_log_period steps; stress cut and contact pressure of the last frame).
+# SI units.
+
+configuration:
+  nogpu: true
+
+global:
+  dt: 5.0e-7                         # 0.07 h / c_p (c_p = 6.0 km/s)
+  simulation_end_iteration: 20000    # 10 ms: indenter displacement 0.05 m = 5 gaps
+  mpm_log_period: 200
+  mpm_prox_period: 1000000000         # no check_proximity: its reset of dn (mpmxdem) doubles the contact force of
+                                     # a loaded MP for one step, until it unloads
+  shape_function: bspline            # quadratic B-splines: force 8 % above Hertz at delta = 0.01 R (linear: 19 %)
+  mpm_xyz_period: 2500               # MP fields for OVITO / hertz_contact_analysis.py --xyz --local (88 MB each)
+
+input_data:
+  - parameters:
+      gravity: [ 0.0 , 0.0 , 0.0 ]
+      tolmass: 1.0e-3                # an MP weighs 8.9e-2 kg
+  # MPM grid of elements of h = 0.045 m (Hf = 20 h): one exaNBody cell per node, domain shifted by -h/2 (nodes at i h,
+  # i >= 0). The B-spline stencil needs a node layer beyond the walls: the model is shifted by h along x, y and z
+  # (foundation h <= y <= h + Hf, symmetry and bottom walls x, y, z = h).
+  - domain:
+      cell_size: 0.045
+      grid_dims: [ 48 , 26 , 48 ]
+      bounds: [ [ -0.0225 , -0.0225 , -0.0225 ] , [ 2.1375 , 1.1475 , 2.1375 ] ]
+      periodic: [ false , false , false ]
+      expandable: false
+  - grid_flavor_mpm
+  - init_rcb_grid
+  # foundation: MPs of h/2 (2 x 2 x 2 per element) in the quarter of disc x, z >= 0, x^2 + z^2 <= W^2
+  - set_mp_grid:
+      group: 0
+      density: 7800.
+      lower: [ 0.045 , 0.045 , 0.045 ]
+      upper: [ 2.045001 , 0.945001 , 2.045001 ]
+      size: 0.0225
+      shape: cylinder
+      axis: 1
+      center: [ 0.045 , 0.0 , 0.045 ]
+      radius: 2.0
+  - hertz_indenter
+  # stiff (kn ~ 10 E x MP size), elastic (en2 = 1) and frictionless
+  - contact_laws:
+      set: [ "mu 0 0 0.0", "kn 0 0 5.0e10", "en2 0 0 1.0", "kt 0 0 0.0" ]
+
+# rigid sphere R = 1, centre (h, h + Hf + R + gap, h), imposed velocity -5 m/s along y (own block: the ctest check deck starts it
+# at contact)
+hertz_indenter:
+  - obstacles:
+      obstacles:
+        - "Sphere 0 0.045 1.955 0.045 1.0 velocity 7800.0 0.0 -5.0 0.0"
+
+init_epilog: mpm_init
+compute_loop: mpm_compute_loop
+
+# symmetry planes x = h and z = h, bottom y = h
+mpm_grid_bc:
+  - slip_walls: { lower: [ 0.045 , 0.045 , 0.045 ] }
+
+# MP volume V = det(F) V0 (mpmxdem's update_volume uses only the xx and yy strains): 3 % closer to Hertz
+mpm_kinematics: update_deformation
+
+mpm_constitutive_model:
+  - mfront:
+      group: 0
+      library: ../mfront_behaviours/src/libBehaviour.so
+      behaviour: Elasticity
+      material_properties: { YoungModulus: 210.0e9, PoissonRatio: 0.3 }
+
+mpm_xyz_output: mpm_write_xyz
+
+mpm_log_extra:
+  - print_obstacles: { driven: true }
+
+simulation_epilog:
+  - simulation_state
+  - print_simulation_state: { log_file: "ExaMPMOutputDir/log.txt" }
+  - print_obstacles: { driven: true }
+  - mpm_xyz_output      # last frame

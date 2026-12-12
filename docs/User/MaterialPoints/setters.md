@@ -24,6 +24,8 @@ Fills a box with cubic material points of side `size`, stress free and at rest b
 | `size` | side of the material points | required |
 | `shape` | `box` or `cylinder` | `box` |
 | `axis` | cylinder axis: `0` (x), `1` (y) or `2` (z) | `1` |
+| `center` | cylinder: a point of its axis | centre of the box cross-section |
+| `radius` | cylinder radius | half the smaller side of the cross-section |
 | `velocity` | initial velocity | `[0, 0, 0]` |
 
 With `shape: cylinder`, only the material points whose centre is inside the cylinder inscribed in the box along `axis`
@@ -32,6 +34,15 @@ are kept (radius: half the smaller side of the cross-section):
 ```yaml
 - set_mp_grid: { group: 0, density: 8930., lower: [ 8.2e-3 , 1.0e-3 , 8.2e-3 ], upper: [ 15.800000001e-3 , 26.400000001e-3 , 15.800000001e-3 ],
                  size: 0.2e-3, shape: cylinder, axis: 1, velocity: [ 0.0 , -190.0 , 0.0 ] }
+```
+
+With `center` and `radius`, the cylinder does not have to be inscribed in the box. For example, a quarter of a disc of
+radius 2 whose axis is the edge x = z = 0.045 of the box (model with two symmetry planes,
+[Hertz contact](../../Tutorials/hertz_contact.md)):
+
+```yaml
+- set_mp_grid: { group: 0, density: 7800., lower: [ 0.045 , 0.045 , 0.045 ], upper: [ 2.045001 , 0.945001 , 2.045001 ],
+                 size: 0.0225, shape: cylinder, axis: 1, center: [ 0.045 , 0.0 , 0.045 ], radius: 2.0 }
 ```
 
 The number of material points along each side is truncated, as in mpmxdem: the upper corner is slightly enlarged here
