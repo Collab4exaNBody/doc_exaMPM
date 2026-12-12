@@ -183,6 +183,12 @@ done
 python3 planar_impact_analysis.py --mfront --out planar_impact_mfront.png   # after the native runs
 ```
 
+<figure markdown="span">
+  ![planar_impact_mfront_render](../images/examples/planar_impact_mfront_render.png){ width="1000" }
+  <figcaption>planar_impact_mfront.msp (MFront LogarithmicJ2Plasticity): mean stress. The shock (about 6.5 GPa) runs from
+  the rigid wall to the free face; at 1.6 µs the release wave comes back from the free face.</figcaption>
+</figure>
+
 The build links `<build>/example/planar_impact/mfront_behaviours` to the behaviour folder, so the decks'
 `../mfront_behaviours/src/libBehaviour.so` path also holds in these subfolders. Each run takes about 1 minute on 8
 threads.

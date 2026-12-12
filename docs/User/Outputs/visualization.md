@@ -58,6 +58,21 @@ pvbatch ${DOC_EXAMPM_DIR}/scripts/render_example.py . 27000 piles_one.png 0.07 h
 
 </div>
 
+The planar impact sample is 150 times longer than wide. Its picture uses two other scripts:
+`render_planar_impact.py` draws a side view (one box per material point, cross-section enlarged 6 times, colour = mean
+stress), and `compose_planar_impact.py` stacks several times:
+
+```bash linenums="1"
+cd build-exampm/example/planar_impact
+mkdir -p mfront_vtk && cd mfront_vtk
+printf 'mpm_vtk_output: mpm_write_paraview\n' > vtk_on.msp
+../../exaMPM ../planar_impact.msp ../planar_impact_mfront.msp vtk_on.msp --omp_num_threads 8 \
+          --set-global-mpm_vtk_period 2000 --set-global-simulation_end_iteration 8000
+pvbatch ${DOC_EXAMPM_DIR}/scripts/render_planar_impact.py mpm_paraview pi 2000 4000 6000 8000
+python3 ${DOC_EXAMPM_DIR}/scripts/compose_planar_impact.py pi planar_impact_mfront_render.png \
+        "Planar impact, copper on a rigid wall at 200 m/s: MFront LogarithmicJ2Plasticity (mfront operator)" 2000 4000 6000 8000
+```
+
 For `taylor_bar`, pass an extra deck that writes the ParaView files with `mp_eps_p`, also at the end of the run:
 
 ```yaml
