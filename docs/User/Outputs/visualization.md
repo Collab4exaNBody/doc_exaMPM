@@ -73,6 +73,34 @@ python3 ${DOC_EXAMPM_DIR}/scripts/compose_planar_impact.py pi planar_impact_mfro
         "Planar impact, copper on a rigid wall at 200 m/s: MFront LogarithmicJ2Plasticity (mfront operator)" 2000 4000 6000 8000
 ```
 
+The rotating drum picture and animation use `render_rotating_drum.py` (one frame per output step: material points
+coloured by the von Mises stress, drum with its edges, which turn with it), then ImageMagick:
+
+```bash linenums="1"
+cd build-exampm/example/rotating_drum
+../exaMPM rotating_drum.msp --omp_num_threads 4      # 80000 steps, outputs every 1000
+pvbatch ${DOC_EXAMPM_DIR}/scripts/render_rotating_drum.py . frames 1000
+cd frames
+montage frame_000000000.png frame_000008000.png frame_000014000.png frame_000020000.png \
+        -tile 2x2 -geometry 400x400+4+4 -background white rotating_drum.png
+convert -delay 5 -loop 0 frame_*.png -resize 400x400 -layers Optimize -colors 128 rotating_drum.gif   # real time
+```
+
+Very soft variant (run in a subfolder, outputs every 250 steps of 2·10⁻⁴ s), picture cropped on the cube:
+
+```bash linenums="1"
+mkdir -p soft && cd soft && cp ../rotating_drum*.msp .
+../../exaMPM rotating_drum.msp rotating_drum_soft.msp --omp_num_threads 4
+pvbatch ${DOC_EXAMPM_DIR}/scripts/render_rotating_drum.py . frames 250 --dt 2e-4 --vmax 5000 \
+        --title "very soft cube, E = 30 kPa"
+cd frames
+montage -pointsize 18 -label 't = 0.70 s (dragged up)' frame_000003500.png \
+        -label 't = 1.05 s (landing)' frame_000005250.png -label 't = 1.15 s (sheared)' frame_000005750.png \
+        -label 't = 1.25 s (rebound)' frame_000006250.png \
+        -crop 440x440+100+195 -tile 2x2 -geometry 400x400+4+4 -background white -depth 8 rotating_drum_soft.png
+convert -delay 5 -loop 0 frame_*.png -resize 400x400 -layers Optimize -colors 128 rotating_drum_soft.gif
+```
+
 For `taylor_bar`, pass an extra deck that writes the ParaView files with `mp_eps_p`, also at the end of the run:
 
 ```yaml

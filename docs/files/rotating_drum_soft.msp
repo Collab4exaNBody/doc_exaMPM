@@ -1,0 +1,22 @@
+# Very soft variant of rotating_drum.msp (jelly-like cube), given as a second deck:
+#   ../exaMPM rotating_drum.msp rotating_drum_soft.msp
+# E = 30 kPa (33 times softer): the weight alone compresses the cube by ~7 % (rho g H / E) and it flattens and shears
+# at each impact (strain ~ v / c_p ~ 0.4 when it falls back at ~2.5 m/s). Still Hencky elasticity (von_mises never
+# yielding), exact for large strains and rotations.
+# c_p = 6.4 m/s: dt = 2e-4 s = 0.05 h / c_p; kn scaled with E (contact period ~25 dt).
+# Softness limit (2026-12-22): at E = 10 kPa the cube falls back at almost c_p (3.7 m/s), the elastic waves reach
+# J ~ 0.5 / 1.6 in the cube and an MP inverts ("von_mises: inverted material point") after 1.7 to 3 s, whatever dt,
+# B-splines, PIC/FLIP or a stiffer / softer contact; artificial viscosity + PIC/FLIP only delays it.
+
+global:
+  dt: 2.0e-4
+  simulation_end_iteration: 20000     # 4 s: 1.3 turn
+  mpm_vtk_period: 250                 # every 0.05 s, as the base deck
+  mpm_log_period: 250
+
+rotating_drum_contact:
+  - contact_laws:
+      set: [ "mu 0 0 0.8", "kn 0 0 3.0e3", "en2 0 0 0.5", "kt 0 0 1.5e3" ]
+
+mpm_constitutive_model:
+  - von_mises: { group: 0, young: 3.0e4, poisson: 0.3, yield_stress: 1.0e30 }

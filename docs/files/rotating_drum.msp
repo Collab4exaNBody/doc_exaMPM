@@ -1,0 +1,78 @@
+# Rotating drum: a soft elastic cube (rubber-like) lies at the bottom of a hollow cylinder (Drum obstacle, not in
+# mpmxdem) of radius 0.5 m and length 0.5 m, axis along z, which starts rotating at 2 rad/s (wall speed 1 m/s, one
+# turn in 3.14 s). The friction of the wall drags the cube up the wall until it tips over or slides back. SI units.
+#
+# - Drum: 'Drum group x y z R length dx dy dz omega' = side wall only, from (x, y, z) along (dx, dy, dz), angular
+#   velocity omega (rad/s, right-hand rule about the axis: here counterclockwise seen from +z). The contact uses the
+#   wall velocity omega x r for the friction. Its ends are closed by frictionless walls (slip_walls at z = h and
+#   z = h + 0.5).
+# - Cube: finite strain Hencky elasticity (von_mises with a yield stress never reached, mpm_kinematics:
+#   update_deformation): exact under large rigid rotations, unlike hooke_elasticity (small strain, no objective rate).
+#   E = 1 MPa, nu = 0.3, rho = 1000 kg/m3: c_p = 37 m/s, dt = 5e-5 s = 0.07 h / c_p.
+# - Contact: kn ~ 4 E x MP size (MP mass 2e-3 kg: contact period ~25 dt), friction mu = 0.8, en2 = 0.5.
+#   No check_proximity (mpm_prox_period huge): its reset of dn (mpmxdem) doubles the force of a loaded MP for one step,
+#   and the cube stays in contact with the wall.
+# Variant with a very soft cube (E = 30 kPa, large deformations): ../exaMPM rotating_drum.msp rotating_drum_soft.msp
+# Outputs: mpm_paraview/ every 1000 steps (MPs + drum surface, which turns with the drum), log every 1000 steps
+# (MP bounding box, drum force).
+
+configuration:
+  nogpu: true
+
+global:
+  dt: 5.0e-5
+  simulation_end_iteration: 80000     # 4 s: 1.3 turn
+  mpm_vtk_period: 1000
+  mpm_log_period: 1000
+  mpm_prox_period: 1000000000
+
+input_data:
+  - parameters:
+      gravity: [ 0.0 , -9.81 , 0.0 ]
+      tolmass: 2.0e-5                 # an MP weighs 1.95e-3 kg
+  # MPM grid of h = 0.025 m: one exaNBody cell per node, domain shifted by -h/2 (nodes at i h, i >= 0).
+  # Drum axis x = y = 0.55, from z = h to z = h + 0.5 (walls on node planes).
+  - domain:
+      cell_size: 0.025
+      grid_dims: [ 45 , 45 , 23 ]
+      bounds: [ [ -0.0125 , -0.0125 , -0.0125 ] , [ 1.1125 , 1.1125 , 0.5625 ] ]
+      periodic: [ false , false , false ]
+      expandable: false
+  - grid_flavor_mpm
+  - init_rcb_grid
+  # cube of 0.2 m, MPs of h/2 (16^3 = 4096 MPs), 0.2 mm above the drum wall (its lower edges touch first)
+  - set_mp_grid:
+      group: 0
+      density: 1000.
+      lower: [ 0.45 , 0.0592 , 0.175 ]
+      upper: [ 0.650001 , 0.259201 , 0.375001 ]
+      size: 0.0125
+  - obstacles:
+      obstacles:
+        - "Drum 0 0.55 0.55 0.025 0.5 0.5 0.0 0.0 1.0 2.0"
+  - rotating_drum_contact
+
+# own block, overridden by the variant rotating_drum_soft.msp
+rotating_drum_contact:
+  - contact_laws:
+      set: [ "mu 0 0 0.8", "kn 0 0 5.0e4", "en2 0 0 0.5", "kt 0 0 2.5e4" ]
+
+init_epilog: mpm_init
+compute_loop: mpm_compute_loop
+
+# drum ends z = h and z = h + 0.5, frictionless
+mpm_grid_bc:
+  - slip_walls: { lower: [ -1.0e300 , -1.0e300 , 0.025 ] , upper: [ 1.0e300 , 1.0e300 , 0.525 ] }
+
+mpm_kinematics: update_deformation
+
+mpm_constitutive_model:
+  - von_mises: { group: 0, young: 1.0e6, poisson: 0.3, yield_stress: 1.0e30 }
+
+mpm_log_extra:
+  - print_obstacles: { driven: true }
+
+simulation_epilog:
+  - simulation_state
+  - print_simulation_state: { log_file: "ExaMPMOutputDir/log.txt" }
+  - print_obstacles: { driven: true }

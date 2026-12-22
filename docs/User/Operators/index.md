@@ -403,11 +403,11 @@ mpmxdem step 4a: volume and density from mp_delta_strain (xx + yy). Mohr-Coulomb
 
 ### `obstacles`
 
-Creates the rigid obstacles from mpmxdem-style definition lines. As in mpmxdem, the Blender obstacles (Plane2, Sphere2) come after the others. A Cylinder removes the MPs it overlaps, see obstacles_delete_inside.
+Creates the rigid obstacles from mpmxdem-style definition lines. As in mpmxdem, the Blender obstacles (Plane2, Sphere2) come after the others. A Cylinder removes the MPs it overlaps, see obstacles_delete_inside. A Drum keeps the MPs inside its side wall (its ends are open: close them with slip_walls or planes) and drags them by friction.
 
 | Slot | Flow | Type | Default | Description |
 | :--- | :---: | :--- | :--- | :--- |
-| `obstacles` | in | `std::vector<std::string>` | `[]` | one obstacle per line, as mpmxdem's 'Obstacle' and 'blender_Obstacle' commands:  'Sphere group xc yc zc R driveMode ...', 'Plane group x0 y0 z0 x1 y1 z1 x2 y2 z2 x3 y3 z3',  'Cylinder group x y z R length dx dy dz', 'LeftBiplanar group x0 y0 z0 lengthz l1 l2 R angle',  'Plane2 group file' and 'Sphere2 group file driveMode ...' |
+| `obstacles` | in | `std::vector<std::string>` | `[]` | one obstacle per line, as mpmxdem's 'Obstacle' and 'blender_Obstacle' commands:  'Sphere group xc yc zc R driveMode ...', 'Plane group x0 y0 z0 x1 y1 z1 x2 y2 z2 x3 y3 z3',  'Cylinder group x y z R length dx dy dz', 'LeftBiplanar group x0 y0 z0 lengthz l1 l2 R angle',  'Plane2 group file' and 'Sphere2 group file driveMode ...'. Not in mpmxdem: 'Drum group x y z R length dx dy dz omega' (hollow cylinder holding the MPs, from (x,y,z) along (dx,dy,dz), rotating at omega rad/s about its axis, right-hand rule) |
 | `blender_folder` | in | `std::string` | `"."` | folder of the Plane2 / Sphere2 files (mpmxdem: result_folder) |
 | `legacy_plane` | in | `bool` | `false` | reproduce mpmxdem's Plane / Plane2 bug (tangents and normal not normalized, plane acting on a  smaller rectangle). Only for comparisons with mpmxdem |
 | `mpm_obstacles` | out | `MPMObstacles` |  | rigid obstacles |
@@ -431,7 +431,7 @@ Removes the MPs overlapping a Cylinder, like mpmxdem's Cylinder::deleteIfInside 
 
 ### `obstacles_predict`
 
-mpmxdem ModifiedLagrangian, part B: moves the obstacles according to their driving mode (velocity Verlet position update and first half velocity update for free obstacles, imposed velocity otherwise).
+mpmxdem ModifiedLagrangian, part B: moves the obstacles according to their driving mode (velocity Verlet position update and first half velocity update for free obstacles, imposed velocity otherwise). The angle of a driven obstacle follows its imposed angular velocity (only a Drum has one).
 
 | Slot | Flow | Type | Default | Description |
 | :--- | :---: | :--- | :--- | :--- |
@@ -449,7 +449,7 @@ mpmxdem ModifiedLagrangian, part A: deletes the resultant force and moment of th
 
 ### `paraview_obstacles`
 
-Writes the obstacle surfaces in a legacy VTK polydata file (one file per call), meshed with quads (spheres, cylinder side, LeftBiplanar arc) or one quad per plane. Cell data: obstacle index, group and velocity.
+Writes the obstacle surfaces in a legacy VTK polydata file (one file per call), meshed with quads (spheres, cylinder and drum sides, LeftBiplanar arc) or one quad per plane. Cell data: obstacle index, group and velocity (a drum mesh turns with the drum).
 
 | Slot | Flow | Type | Default | Description |
 | :--- | :---: | :--- | :--- | :--- |

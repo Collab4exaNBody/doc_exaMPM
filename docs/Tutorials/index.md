@@ -4,7 +4,7 @@ icon: material/baby-carriage
 
 # Tutorials
 
-The tutorials are the ports of the 3D examples of mpmxdem (`mpm/3D/Examples/*.sim`), plus a Taylor bar impact, a planar impact and a Hertz contact. Short versions of all of them
+The tutorials are the ports of the 3D examples of mpmxdem (`mpm/3D/Examples/*.sim`), plus a Taylor bar impact, a planar impact, a Hertz contact and a rotating drum. Short versions of all of them
 run in `ctest`.
 
 ## Running an example
@@ -26,7 +26,8 @@ example/
 ├── taylor_bar_mfront/            taylor_bar_mfront.msp
 ├── sphere_impacting_structure_mfront/   sphere_impacting_structure_mfront.msp
 ├── slope_two_layers_mfront/      slope_two_layers_mfront.msp  (+ the files of slope_two_layers)
-└── hertz_contact_mfront/         hertz_contact_mfront.msp  hertz_contact_analysis.py
+├── hertz_contact_mfront/         hertz_contact_mfront.msp  hertz_contact_analysis.py
+└── rotating_drum/                rotating_drum.msp   rotating_drum_soft.msp
 ```
 
 The folders also hold the `<name>_check.msp` decks of the [regression checks](../Developer/tests.md#regression-checks).
@@ -57,6 +58,7 @@ The decks read their input files from the run directory and write their outputs 
 | [Taylor bar impact](taylor_bar.md) | — | `von_mises`, `update_deformation`, cylinder of MPs, XYZ output |
 | [Planar impact](planar_impact.md) | — | shock, viscoplastic models, artificial viscosity, `slip_walls` |
 | [Hertz contact](hertz_contact.md) | mfem-mgis-examples ex9 | rigid sphere driven in velocity, MFront elasticity, comparison with Hertz |
+| [Rotating drum](rotating_drum.md) | — | `Drum` obstacle (imposed rotation, friction), Hencky elastic cube (stiff or very soft), `slip_walls` |
 | [MFront examples](mfront_examples.md) | — | MFront behaviours through MGIS: duplicates of the examples above |
 
 </div>
@@ -111,9 +113,16 @@ The decks read their input files from the run directory and write their outputs 
 
     ![hertz_contact_mfront](../images/examples/hertz_contact_mfront.png)
 
+-   [__Rotating drum__](rotating_drum.md)
+
+    ---
+
+    ![rotating_drum](../images/examples/rotating_drum.gif)
+
 </div>
 
-The pictures are made with ParaView, see [Example images](../User/Outputs/visualization.md#example-images), except those of the Hertz contact (matplotlib, `hertz_contact_analysis.py`).
+The pictures are made with ParaView, see [Example images](../User/Outputs/visualization.md#example-images), except those of the Hertz contact (matplotlib, `hertz_contact_analysis.py`). The rotating drum also has an animation
+(ParaView frames assembled by ImageMagick).
 
 !!! note "Not ported"
 

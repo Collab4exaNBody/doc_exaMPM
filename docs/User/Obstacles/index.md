@@ -6,7 +6,7 @@ icon: material/sphere
 
 Rigid obstacles interact with the material points through a [penalty contact law](contact_law.md). They are created
 by the `obstacles` operator, one definition line per obstacle, with the syntax of mpmxdem's `Obstacle` and
-`blender_Obstacle` commands:
+`blender_Obstacle` commands (`Drum` is an exaMPM addition):
 
 ```yaml linenums="1"
 - obstacles:
@@ -27,6 +27,7 @@ The second word of each line is the obstacle **group**, used by the contact laws
 | `Plane` | `Plane group x0 y0 z0 x1 y1 z1 x2 y2 z2 x3 y3 z3` | fixed | [Plane](plane.md) |
 | `Cylinder` | `Cylinder group x y z R length dx dy dz` | fixed | [Cylinder](cylinder.md) |
 | `LeftBiplanar` | `LeftBiplanar group x0 y0 z0 lengthz l1 l2 R angle` | fixed | [LeftBiplanar](left_biplanar.md) |
+| `Drum` | `Drum group x y z R length dx dy dz omega` | imposed rotation about its axis | [Drum](drum.md) |
 | `Plane2` | `Plane2 group file` | fixed | [Blender obstacles](blender_obstacles.md) |
 | `Sphere2` | `Sphere2 group file driveMode ...` | as `Sphere` | [Blender obstacles](blender_obstacles.md) |
 

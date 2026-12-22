@@ -39,6 +39,8 @@ The continuous integration of exaMPM builds onika and exaNBody from their `main`
       (grid boundary conditions). New example `planar_impact`.
     - `set_mp_grid`: `shape: cylinder` and initial `velocity`.
     - New example `taylor_bar` (copper Taylor impact) with its analysis script.
+    - Obstacle `Drum` (not in mpmxdem: hollow cylinder rotating at an imposed angular velocity, with friction) and
+      new example `rotating_drum` (elastic cube in a rotating drum, very soft variant `rotating_drum_soft`).
     - Extended XYZ output for OVITO (`mpm_xyz_output: mpm_write_xyz`).
     - Regression checks: `check_simulation_state` and `<name>_check.msp` decks run by `ctest`.
     - MFront behaviours through MGIS (`mfront` operator, optional plugin `exaMPMMFront`, field `mp_isv`, automatic
